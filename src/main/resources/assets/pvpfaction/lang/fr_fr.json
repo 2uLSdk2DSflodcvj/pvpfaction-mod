@@ -1,0 +1,55 @@
+{
+  "effect.pvpfaction.spatial_perception": "Perception Spatiale",
+  "entity.pvpfaction.contrebandier": "Contrebandier",
+  "pvpfaction.entity.smuggler_name": "§5§lContrebandier",
+  "pvpfaction.lore.crafted_by": "§7§oCrafté par §f§o%s",
+
+  "pvpfaction.inv.btn.my_faction": "§6§l1. Ma Faction (/f menu)\n§7Membres, renommage, couleur, coffre,\n§7trésorerie, homes & 8 améliorations",
+  "pvpfaction.inv.btn.factions_list": "§e§l2. Liste des Factions\n§7Annuaire, classement des factions,\n§7diplomatie & éligibilité Force Unclaim",
+  "pvpfaction.inv.btn.sell_shop": "§a§l3. Vente d'Objets (/sell)\n§7Vendez vos ressources instantanément\n§7& consultez la Grille des tarifs",
+  "pvpfaction.inv.btn.ranks_shop": "§d§l4. Boutique des Grades (/ranks)\n§7Avantages, paliers & achat direct",
+  "pvpfaction.inv.btn.wealth": "§6§l5. Classement Richesse\n§7Top des plus grosses fortunes du serveur",
+  "pvpfaction.inv.btn.glory": "§c§l6. Classement Gloire & Primes\n§7Top Elo PvP, Ratio K/D & Primes actives",
+
+  "pvpfaction.bank.tab1.active": "§a§l[Onglet 1]",
+  "pvpfaction.bank.tab1.inactive": "§7Onglet 1",
+  "pvpfaction.bank.tab2.active": "§b§l[Onglet 2]",
+  "pvpfaction.bank.tab2.inactive": "§7Onglet 2",
+
+  "pvpfaction.prompt.rename_title": "§6§lRenommer votre Faction",
+  "pvpfaction.prompt.create_title": "§a§lCréer une Nouvelle Faction",
+  "pvpfaction.prompt.field_label": "Nom de Faction",
+  "pvpfaction.prompt.hint": "§8Ex: Sparte (3-16 caract.)",
+  "pvpfaction.prompt.confirm": "§a✔ Valider",
+  "pvpfaction.prompt.cancel": "§c✖ Annuler",
+  "pvpfaction.prompt.allowed_chars": "§7Caractères autorisés : lettres, chiffres et _",
+
+  "pvpfaction.combat.ega_blocked": "§c§l✖ Pomme Cheat interdite en combat (%ss) !",
+  "pvpfaction.combat.ega_cooldown": "§c⏳ Pomme Cheat en recharge : encore %ss !",
+
+  "pvpfaction.duel.helmet": "§bCasque de Duel §7(P4U3)",
+  "pvpfaction.duel.chestplate": "§bPlastron de Duel §7(P4U3)",
+  "pvpfaction.duel.leggings": "§bJambières de Duel §7(P4U3)",
+  "pvpfaction.duel.boots": "§bBottes de Duel §7(P4U3)",
+  "pvpfaction.duel.sword": "§bÉpée de Duel §7(T5F2U3)",
+  "pvpfaction.duel.rod": "§eCanne à Pêche PvP §7(U3)",
+  "pvpfaction.duel.bow": "§6Arc de Duel §7(P5/Flamme/Inf)",
+
+  "pvpfaction.compass.tier.basic": "§6§lBoussole de Pilleur",
+  "pvpfaction.compass.tier.reinforced": "§b§lBoussole de Pilleur Renforcée",
+  "pvpfaction.compass.tier.master": "§d§lBoussole de Pilleur Maîtresse",
+  "pvpfaction.compass.lore.charges": "§7Charges restantes : §e%s §7/ §6%s",
+  "pvpfaction.compass.lore.range": "§7Portée de scan : §f250 blocs §7(§aNature §7uniquement)",
+  "pvpfaction.compass.lore.cooldown": "§7Temps de recharge : §f60 secondes",
+  "pvpfaction.compass.lore.locked": "§a§l📡 Signal verrouillé (30s) !",
+  "pvpfaction.compass.lore.ready": "§e▶ Clic droit pour scanner les stockages cachés.",
+
+  "pvpfaction.potion.tier.short": "§d§lPotion de Traceur de TP §7(Courte — 5 min)",
+  "pvpfaction.potion.tier.medium": "§d§lPotion de Traceur de TP §7(Moyenne — 15 min)",
+  "pvpfaction.potion.tier.long": "§5§lPotion de Traceur de TP §7(Longue — 30 min)",
+  "pvpfaction.potion.lore.effect": "§7Effet : §dPerception Spatiale §7(%s min)",
+  "pvpfaction.potion.lore.radius": "§7Rayon de détection : §b%s blocs",
+  "pvpfaction.potion.lore.desc1": "§7Révèle par un faisceau violet les points de",
+  "pvpfaction.potion.lore.desc2": "§7départ de §e/home §7et §e/tpa §7vers la §aNature§7,",
+  "pvpfaction.potion.lore.desc3": "§7ainsi que le cap exact en degrés pour trianguler !"
+}

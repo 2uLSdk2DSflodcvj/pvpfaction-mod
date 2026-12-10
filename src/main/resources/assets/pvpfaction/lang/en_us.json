@@ -1,0 +1,55 @@
+{
+  "effect.pvpfaction.spatial_perception": "Spatial Perception",
+  "entity.pvpfaction.contrebandier": "Smuggler",
+  "pvpfaction.entity.smuggler_name": "§5§lSmuggler",
+  "pvpfaction.lore.crafted_by": "§7§oCrafted by §f§o%s",
+
+  "pvpfaction.inv.btn.my_faction": "§6§l1. My Faction (/f menu)\n§7Members, rename, color, bank,\n§7treasury, homes & 8 upgrades",
+  "pvpfaction.inv.btn.factions_list": "§e§l2. Factions List\n§7Directory, faction rankings,\n§7diplomacy & Force Unclaim status",
+  "pvpfaction.inv.btn.sell_shop": "§a§l3. Sell Shop (/sell)\n§7Sell your resources instantly\n§7& browse the Price Catalog",
+  "pvpfaction.inv.btn.ranks_shop": "§d§l4. Ranks Shop (/ranks)\n§7Perks, tiers & direct purchase",
+  "pvpfaction.inv.btn.wealth": "§6§l5. Wealth Leaderboard\n§7Richest players on the server",
+  "pvpfaction.inv.btn.glory": "§c§l6. Glory & Bounties\n§7Top PvP Elo, K/D Ratio & Bounties",
+
+  "pvpfaction.bank.tab1.active": "§a§l[Tab 1]",
+  "pvpfaction.bank.tab1.inactive": "§7Tab 1",
+  "pvpfaction.bank.tab2.active": "§b§l[Tab 2]",
+  "pvpfaction.bank.tab2.inactive": "§7Tab 2",
+
+  "pvpfaction.prompt.rename_title": "§6§lRename Your Faction",
+  "pvpfaction.prompt.create_title": "§a§lCreate a New Faction",
+  "pvpfaction.prompt.field_label": "Faction Name",
+  "pvpfaction.prompt.hint": "§8Ex: Sparta (3-16 chars)",
+  "pvpfaction.prompt.confirm": "§a✔ Confirm",
+  "pvpfaction.prompt.cancel": "§c✖ Cancel",
+  "pvpfaction.prompt.allowed_chars": "§7Allowed characters: letters, numbers and _",
+
+  "pvpfaction.combat.ega_blocked": "§c§l✖ Notch Apple forbidden in combat (%ss)!",
+  "pvpfaction.combat.ega_cooldown": "§c⏳ Notch Apple on cooldown: %ss remaining!",
+
+  "pvpfaction.duel.helmet": "§bDuel Helmet §7(P4U3)",
+  "pvpfaction.duel.chestplate": "§bDuel Chestplate §7(P4U3)",
+  "pvpfaction.duel.leggings": "§bDuel Leggings §7(P4U3)",
+  "pvpfaction.duel.boots": "§bDuel Boots §7(P4U3)",
+  "pvpfaction.duel.sword": "§bDuel Sword §7(S5F2U3)",
+  "pvpfaction.duel.rod": "§ePvP Fishing Rod §7(U3)",
+  "pvpfaction.duel.bow": "§6Duel Bow §7(P5/Flame/Inf)",
+
+  "pvpfaction.compass.tier.basic": "§6§lRaider Compass",
+  "pvpfaction.compass.tier.reinforced": "§b§lReinforced Raider Compass",
+  "pvpfaction.compass.tier.master": "§d§lMaster Raider Compass",
+  "pvpfaction.compass.lore.charges": "§7Remaining charges: §e%s §7/ §6%s",
+  "pvpfaction.compass.lore.range": "§7Scan range: §f250 blocks §7(§aWilderness §7only)",
+  "pvpfaction.compass.lore.cooldown": "§7Cooldown: §f60 seconds",
+  "pvpfaction.compass.lore.locked": "§a§l📡 Signal locked (30s)!",
+  "pvpfaction.compass.lore.ready": "§e▶ Right-click to scan hidden storage.",
+
+  "pvpfaction.potion.tier.short": "§d§lTP Tracker Potion §7(Short — 5 min)",
+  "pvpfaction.potion.tier.medium": "§d§lTP Tracker Potion §7(Medium — 15 min)",
+  "pvpfaction.potion.tier.long": "§5§lTP Tracker Potion §7(Long — 30 min)",
+  "pvpfaction.potion.lore.effect": "§7Effect: §dSpatial Perception §7(%s min)",
+  "pvpfaction.potion.lore.radius": "§7Detection radius: §b%s blocks",
+  "pvpfaction.potion.lore.desc1": "§7Reveals via a purple beam the departure",
+  "pvpfaction.potion.lore.desc2": "§7points of §e/home §7and §e/tpa §7into §aWilderness§7,",
+  "pvpfaction.potion.lore.desc3": "§7plus the exact compass bearing to triangulate!"
+}
