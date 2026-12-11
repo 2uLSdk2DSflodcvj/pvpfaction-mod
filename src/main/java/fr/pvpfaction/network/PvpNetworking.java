@@ -108,6 +108,23 @@ public final class PvpNetworking {
 		}
 	}
 
+	public record ModVersionHandshakePayload(String clientVersion) implements CustomPacketPayload {
+		public static final CustomPacketPayload.Type<ModVersionHandshakePayload> TYPE =
+			new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(PvpFactionMod.MOD_ID, "version_handshake"));
+
+		public static final StreamCodec<RegistryFriendlyByteBuf, ModVersionHandshakePayload> CODEC =
+			StreamCodec.composite(
+				ByteBufCodecs.STRING_UTF8,
+				ModVersionHandshakePayload::clientVersion,
+				ModVersionHandshakePayload::new
+			);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
 	public record CombatStateSyncPayload(int combatSecondsRemaining, int egaCooldownSecondsRemaining) implements CustomPacketPayload {
 		public static final CustomPacketPayload.Type<CombatStateSyncPayload> TYPE =
 			new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(PvpFactionMod.MOD_ID, "combat_state_sync"));
@@ -158,6 +175,7 @@ public final class PvpNetworking {
 		PayloadTypeRegistry.serverboundPlay().register(OpenMenuRequestPayload.TYPE, OpenMenuRequestPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(SubmitTextPromptPayload.TYPE, SubmitTextPromptPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(SwitchBankTabPayload.TYPE, SwitchBankTabPayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(ModVersionHandshakePayload.TYPE, ModVersionHandshakePayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(OpenTextPromptPayload.TYPE, OpenTextPromptPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(CombatStateSyncPayload.TYPE, CombatStateSyncPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ScoreboardSyncPayload.TYPE, ScoreboardSyncPayload.CODEC);

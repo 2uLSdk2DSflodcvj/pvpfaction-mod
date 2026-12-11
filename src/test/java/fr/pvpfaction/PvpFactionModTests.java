@@ -23,6 +23,9 @@ import fr.pvpfaction.model.Rank;
 import fr.pvpfaction.model.RelationType;
 import fr.pvpfaction.model.ZoneType;
 import fr.pvpfaction.storage.DatabaseManager;
+import fr.pvpfaction.updater.ModUpdaterCore;
+import fr.pvpfaction.updater.RemoteVersionInfo;
+import fr.pvpfaction.updater.UpdaterConfig;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -437,5 +440,79 @@ class PvpFactionModTests {
 		FactionUpgrade.CLAIM_REINFORCEMENT.applyNextTier(f);
 		assertEquals(75_000.0, ClaimPricing.calculateForceUnclaimCost(false, f.getClaimDefenseTier(), cfg), 0.01);
 		assertEquals(60_000.0, ClaimPricing.calculateForceUnclaimCost(true, f.getClaimDefenseTier(), cfg), 0.01);
+	}
+
+	@Test
+	void testAutoUpdaterConfigSemverSha256AndCleanupCommands(@TempDir Path tempDir) throws Exception {
+		// 1. UpdaterConfig creation & reload
+		Path cfgFile = tempDir.resolve("pvpfaction_updater.json");
+		UpdaterConfig created = UpdaterConfig.loadOrCreate(cfgFile);
+		assertTrue(java.nio.file.Files.exists(cfgFile));
+		assertTrue(created.autoUpdate);
+		assertEquals(4, created.getEffectiveTimeoutSeconds());
+
+		created.autoUpdate = false;
+		created.versionUrl = "https://example.com/custom_version.json";
+		created.save(cfgFile);
+
+		UpdaterConfig reloaded = UpdaterConfig.loadOrCreate(cfgFile);
+		assertFalse(reloaded.autoUpdate);
+		assertEquals("https://example.com/custom_version.json", reloaded.versionUrl);
+
+		// 2. RemoteVersionInfo JSON parsing (both array and string changelog)
+		String sampleJson = """
+			{
+			  "version": "1.1.0",
+			  "download_url": "https://github.com/example/pvpfaction-mod/releases/download/v1.1.0/pvpfaction-1.1.0.jar",
+			  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+			  "changelog": [
+			    "Nouveau donjon PvP",
+			    "Optimisation réseau"
+			  ]
+			}
+			""";
+		RemoteVersionInfo parsed = RemoteVersionInfo.parseJson(sampleJson);
+		assertNotNull(parsed);
+		assertTrue(parsed.hasValidMetadata());
+		assertEquals("1.1.0", parsed.version());
+		assertTrue(parsed.changelog().contains("• Nouveau donjon PvP"));
+		assertTrue(parsed.changelog().contains("• Optimisation réseau"));
+
+		// 3. Semantic version comparison & equality
+		assertTrue(ModUpdaterCore.areVersionsEqual("1.0.0", "v1.0.0"));
+		assertFalse(ModUpdaterCore.areVersionsEqual("1.0.0", "1.0.1"));
+		assertFalse(ModUpdaterCore.isRemoteVersionNewer("1.0.0", "1.0.0"));
+		assertFalse(ModUpdaterCore.isRemoteVersionNewer("1.1.0", "1.0.9"));
+		assertTrue(ModUpdaterCore.isRemoteVersionNewer("1.0.0", "1.0.1"));
+		assertTrue(ModUpdaterCore.isRemoteVersionNewer("1.0.0", "v1.1.0"));
+		assertTrue(ModUpdaterCore.isRemoteVersionNewer("1.2.0", "1.10.0"));
+		assertTrue(ModUpdaterCore.isRemoteVersionNewer("1.0.0-beta.1", "1.0.0"));
+
+		// Filename sanitization against path traversal
+		assertEquals("1.2.0", ModUpdaterCore.sanitizeVersionForFilename("v1.2.0"));
+		assertFalse(ModUpdaterCore.sanitizeVersionForFilename("../../evil").contains(".."));
+		assertFalse(ModUpdaterCore.sanitizeVersionForFilename("../../evil").contains("/"));
+
+		// 4. SHA-256 verification (empty file SHA-256 = e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855)
+		Path dummyTmp = tempDir.resolve("pvpfaction-1.1.0.jar.tmp");
+		java.nio.file.Files.write(dummyTmp, new byte[0]);
+		assertEquals("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", ModUpdaterCore.computeSha256Hex(dummyTmp));
+		assertTrue(ModUpdaterCore.verifySha256(dummyTmp, "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"));
+		assertFalse(ModUpdaterCore.verifySha256(dummyTmp, "1111111111111111111111111111111111111111111111111111111111111111"));
+		assertFalse(ModUpdaterCore.verifySha256(dummyTmp, "invalid-short-hash"));
+
+		// 5. Multi-OS detached cleanup commands (Windows vs Linux/macOS)
+		Path oldJar = tempDir.resolve("pvpfaction-1.0.0.jar");
+		List<String> winCmd = ModUpdaterCore.buildDetachedJarDeleteCommand(oldJar, "Windows 11");
+		assertEquals("cmd", winCmd.get(0));
+		assertEquals("/c", winCmd.get(1));
+		assertTrue(winCmd.get(2).startsWith("ping 127.0.0.1 -n 3 > nul & del /f /q \""));
+		assertTrue(winCmd.get(2).contains("pvpfaction-1.0.0.jar\""));
+
+		List<String> linuxCmd = ModUpdaterCore.buildDetachedJarDeleteCommand(oldJar, "Linux");
+		assertEquals("sh", linuxCmd.get(0));
+		assertEquals("-c", linuxCmd.get(1));
+		assertTrue(linuxCmd.get(2).startsWith("sleep 2 && rm -f \""));
+		assertTrue(linuxCmd.get(2).contains("pvpfaction-1.0.0.jar\""));
 	}
 }

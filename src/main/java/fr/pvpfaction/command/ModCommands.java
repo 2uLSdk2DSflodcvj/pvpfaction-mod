@@ -13,6 +13,7 @@ import fr.pvpfaction.model.Faction;
 import fr.pvpfaction.model.PlayerProfile;
 import fr.pvpfaction.model.Rank;
 import fr.pvpfaction.model.ZoneType;
+import fr.pvpfaction.updater.ModUpdaterCore;
 import fr.pvpfaction.util.ModUtil;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -28,6 +29,24 @@ public final class ModCommands {
 	}
 
 	public static void registerAll(CommandDispatcher<CommandSourceStack> dispatcher) {
+		// ========================
+		// MOD VERSION (/modversion)
+		// ========================
+		dispatcher.register(Commands.literal("modversion")
+			.executes(c -> {
+				String version = ModUpdaterCore.resolveCurrentModVersion();
+				ServerPlayer p = c.getSource().getPlayer();
+				if (p != null) {
+					I18n.sendChat(p,
+						"§6⚙ §lPvP 1.8 Faction & Économie §8— §7Version actuelle installée : §av" + version,
+						"§6⚙ §lPvP 1.8 Faction & Economy §8— §7Current installed version: §av" + version);
+				} else {
+					c.getSource().sendSuccess(() -> ModUtil.msg("§6[PvPFaction] §fVersion actuelle installée / Current installed version: §av" + version), false);
+				}
+				return 1;
+			})
+		);
+
 		// ========================
 		// LANGUAGE (/lang [fr|en|auto])
 		// ========================

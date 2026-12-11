@@ -3,7 +3,7 @@
 	"id": "pvpfaction",
 	"version": "${version}",
 	"name": "PvP 1.8 Faction & Économie",
-	"description": "Mod complet PvP 1.8, Combat Tag, Pommes Cheat, Duels P4U3, Factions, Claims payants, Force Unclaim, Économie, Trade, Primes, Gloire Elo et Grades pour Minecraft 26.3.",
+	"description": "Mod complet PvP 1.8, Combat Tag, Pommes Cheat, Duels P4U3, Factions, Claims payants, Force Unclaim, Économie, Trade, Primes, Gloire Elo, Grades et Auto-Updater pour Minecraft 26.3.",
 	"authors": [
 		"PvPFaction"
 	],
@@ -11,6 +11,9 @@
 	"icon": "assets/pvpfaction/icon.png",
 	"environment": "*",
 	"entrypoints": {
+		"preLaunch": [
+			"fr.pvpfaction.updater.PvpFactionPreLaunch"
+		],
 		"main": [
 			"fr.pvpfaction.PvpFactionMod"
 		],

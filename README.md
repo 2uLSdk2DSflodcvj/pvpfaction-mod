@@ -13,6 +13,19 @@ Mod complet **bilingue Français / Anglais** client/serveur développé pour **M
 
 ---
 
+## Système de Mise à Jour Automatique (Auto-Updater Client) & `/modversion`
+
+- **Exécution avant Minecraft (`PreLaunchEntrypoint`)** : `PvpFactionPreLaunch` s'exécute automatiquement au lancement côté **client uniquement** (désactivé sur un serveur dédié).
+- **Configuration locale (`config/pvpfaction_updater.json`)** : générée automatiquement avec `"auto_update": true`, `"version_url"` pointant vers le `version.json` distant (GitHub Raw / Releases) et un timeout court de **4 secondes** (aucun blocage hors-ligne).
+- **Fenêtre native sombre (Java Swing) & Sécurité SHA-256** : affiche la nouvelle version, le `changelog` et une barre de progression en direct pendant le téléchargement dans `mods/pvpfaction-<version>.jar.tmp`, vérifie l'empreinte **SHA-256**, renomme le `.jar` validé et planifie la suppression différée (Windows `cmd` / Linux & macOS `sh`) de l'ancien `.jar` après la fermeture automatique (`System.exit(0)`).
+- **Vérification Client/Serveur & `/modversion`** : le serveur vérifie la version du mod de chaque joueur dès la connexion et déconnecte les clients non à jour avec un message explicite ; `/modversion` affiche en jeu la version installée.
+- **Publier une nouvelle version (`version.json`)** :
+  1. Augmentez `version` dans `gradle.properties` (ex : `1.1.0`) et compilez via `./gradlew build`.
+  2. Calculez le hash SHA-256 du JAR (`Get-FileHash build\libs\pvpfaction-1.1.0.jar -Algorithm SHA256` sous PowerShell ou `sha256sum build/libs/pvpfaction-1.1.0.jar` sous Linux/macOS).
+  3. Mettez à jour `version.json` avec le nouveau numéro, l'URL directe du `.jar`, le `sha256` et le `changelog`.
+
+---
+
 ## Fonctionnalités incluses
 
 1. **Combat PvP 1.8, Parade à l'Épée (Sword Blocking), Équilibrage Haches & Pommes Cheat**

@@ -10,6 +10,7 @@ import fr.pvpfaction.manager.DuelManager;
 import fr.pvpfaction.network.PvpNetworking;
 import fr.pvpfaction.registry.ModEffects;
 import fr.pvpfaction.registry.ModEntities;
+import fr.pvpfaction.updater.ModUpdaterCore;
 import fr.pvpfaction.util.ModUtil;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -27,6 +28,7 @@ import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -44,9 +46,15 @@ import net.minecraft.world.item.Items;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
 public class PvpFactionMod implements ModInitializer {
 	public static final String MOD_ID = "pvpfaction";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+	// Dedicated server grace window (100 ticks = 5s) for incoming clients to report their mod version
+	private static final Map<UUID, Integer> PENDING_VERSION_HANDSHAKES = new ConcurrentHashMap<>();
 
 	@Override
 	public void onInitialize() {
@@ -137,6 +145,22 @@ public class PvpFactionMod implements ModInitializer {
 			ctx.factions().openFactionBank(player, payload.tabIndex());
 		});
 
+		// Client/Server mod version verification handshake on join
+		ServerPlayNetworking.registerGlobalReceiver(PvpNetworking.ModVersionHandshakePayload.TYPE, (payload, context) -> {
+			ServerPlayer player = context.player();
+			if (player == null) {
+				return;
+			}
+			PENDING_VERSION_HANDSHAKES.remove(player.getUUID());
+			String serverVersion = ModUpdaterCore.resolveCurrentModVersion();
+			String clientVersion = ModUpdaterCore.normalizeVersionString(payload.clientVersion());
+			if (!ModUpdaterCore.areVersionsEqual(serverVersion, clientVersion)) {
+				LOGGER.warn("Déconnexion de {} : version client v{} != version serveur v{}",
+					player.getScoreboardName(), clientVersion, serverVersion);
+				player.connection.disconnect(buildOutdatedVersionDisconnectMessage(player, serverVersion));
+			}
+		});
+
 		// Commands registration
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> ModCommands.registerAll(dispatcher));
 
@@ -163,13 +187,35 @@ public class PvpFactionMod implements ModInitializer {
 				ctx.scoreboard().tick(server);
 				ctx.tracking().tick(server);
 			}
+			if (!PENDING_VERSION_HANDSHAKES.isEmpty()) {
+				String serverVersion = ModUpdaterCore.resolveCurrentModVersion();
+				var it = PENDING_VERSION_HANDSHAKES.entrySet().iterator();
+				while (it.hasNext()) {
+					var entry = it.next();
+					int rem = entry.getValue() - 1;
+					if (rem <= 0) {
+						it.remove();
+						ServerPlayer target = server.getPlayerList().getPlayer(entry.getKey());
+						if (target != null) {
+							LOGGER.warn("Déconnexion de {} : aucun paquet de version reçu (serveur v{})",
+								target.getScoreboardName(), serverVersion);
+							target.connection.disconnect(buildOutdatedVersionDisconnectMessage(target, serverVersion));
+						}
+					} else {
+						entry.setValue(rem);
+					}
+				}
+			}
 		});
 
-		// Player Join & Disconnect (Anti-Combat-Log & Anti-Duel-Kit-Leak)
+		// Player Join & Disconnect (Anti-Combat-Log, Anti-Duel-Kit-Leak & Mod Version Check)
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
 			ModContext ctx = ModContext.get();
 			if (ctx == null) return;
 			ServerPlayer player = handler.player;
+			if (server.isDedicatedServer()) {
+				PENDING_VERSION_HANDSHAKES.put(player.getUUID(), 100);
+			}
 			ctx.players().getOrCreate(player);
 			scrubAnyResidualDuelKitItems(player);
 			ctx.combat().syncClientState(player);
@@ -177,9 +223,10 @@ public class PvpFactionMod implements ModInitializer {
 		});
 
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			ServerPlayer player = handler.player;
+			PENDING_VERSION_HANDSHAKES.remove(player.getUUID());
 			ModContext ctx = ModContext.get();
 			if (ctx == null) return;
-			ServerPlayer player = handler.player;
 			Combat18Helper.clearPlayer(player.getUUID());
 			ctx.scoreboard().clearPlayer(player.getUUID());
 			ctx.combat().handleDisconnect(player, server);
@@ -414,6 +461,24 @@ public class PvpFactionMod implements ModInitializer {
 			return sp;
 		}
 		return null;
+	}
+
+	private static Component buildOutdatedVersionDisconnectMessage(ServerPlayer player, String serverVersion) {
+		boolean en = false;
+		try {
+			en = (ModContext.get() != null) && I18n.isEn(player);
+		} catch (Exception ignored) {
+		}
+		if (en) {
+			return Component.literal(
+				"§cYour mod is not up to date (Required version: v" + serverVersion + ").\n"
+					+ "§eRestart Minecraft to apply the automatic update."
+			);
+		}
+		return Component.literal(
+			"§cVotre mod n'est pas à jour (Version requise : v" + serverVersion + ").\n"
+				+ "§eRelancez Minecraft pour appliquer la mise à jour automatique."
+		);
 	}
 
 	private static void scrubAnyResidualDuelKitItems(ServerPlayer player) {

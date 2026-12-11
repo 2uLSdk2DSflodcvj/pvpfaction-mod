@@ -4,6 +4,7 @@ import fr.pvpfaction.PvpFactionMod;
 import fr.pvpfaction.client.mixin.AbstractContainerScreenAccessor;
 import fr.pvpfaction.network.PvpNetworking;
 import fr.pvpfaction.registry.ModEntities;
+import fr.pvpfaction.updater.ModUpdaterCore;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -49,6 +50,11 @@ public class PvpFactionClientMod implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(PvpNetworking.OpenTextPromptPayload.TYPE, (payload, context) -> {
 			Minecraft mc = context.client();
 			mc.execute(() -> mc.gui.setScreen(new FactionTextPromptScreen(payload.promptType(), payload.initialValue())));
+		});
+
+		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
+			String clientVersion = ModUpdaterCore.resolveCurrentModVersion();
+			sender.sendPacket(new PvpNetworking.ModVersionHandshakePayload(clientVersion));
 		});
 
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {

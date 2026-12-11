@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "download_url": "https://github.com/2uLSdk2DSflodcvj/pvpfaction-mod/releases/download/v1.0.0/pvpfaction-1.0.0.jar",
+  "sha256": "3841c4cca8303e86893c037b5100047c3739834f9b506b8f79f71e8cee7b953d",
+  "changelog": [
+    "Système complet PvP 1.8 (Knockback stabilisé, Sword Blocking, Haches 1.8, Canne à pêche, Pommes Cheat)",
+    "Factions, Menu Général /f menu, 8 Améliorations payantes & Banque 108 slots",
+    "Repérage Nature : PNJ Contrebandier, Boussole de Pilleur & Potions de Traceur de TP",
+    "Support bilingue Français / Anglais (/lang fr|en|auto) & Auto-Updater sécurisé SHA-256"
+  ]
+}
