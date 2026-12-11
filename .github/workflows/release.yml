@@ -1,0 +1,161 @@
+name: Build & Auto-Release Mod Update
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - 'version.json'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    name: Build JAR, Publish Release & Update version.json
+    runs-on: ubuntu-latest
+    if: "!contains(github.event.head_commit.message, '[skip ci]') && github.actor != 'github-actions[bot]'"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Read mod version from gradle.properties
+        id: meta
+        run: |
+          MOD_VERSION=$(grep -E '^version=' gradle.properties | head -n 1 | cut -d'=' -f2 | tr -d '\r\n ')
+          if [ -z "$MOD_VERSION" ]; then
+            echo "::error::Impossible de lire 'version=' dans gradle.properties"
+            exit 1
+          fi
+          echo "version=$MOD_VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$MOD_VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Check if Release tag already exists
+        id: check_release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+              echo "should_release=true" >> "$GITHUB_OUTPUT"
+              echo "existing=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "::notice::La release $TAG existe déjà. Incrémentez 'version=' dans gradle.properties (ex: 1.0.1) pour diffuser une nouvelle mise à jour aux joueurs."
+              echo "should_release=false" >> "$GITHUB_OUTPUT"
+              echo "existing=true" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo "should_release=true" >> "$GITHUB_OUTPUT"
+            echo "existing=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '25'
+          cache: 'gradle'
+
+      - name: Build Mod JAR & Run JUnit 5 Tests
+        run: |
+          chmod +x ./gradlew
+          ./gradlew build --no-daemon
+
+      - name: Compute SHA-256 & Publish GitHub Release
+        if: steps.check_release.outputs.should_release == 'true'
+        id: publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MOD_VERSION: ${{ steps.meta.outputs.version }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          REPO: ${{ github.repository }}
+        run: |
+          JAR_PATH="build/libs/pvpfaction-${MOD_VERSION}.jar"
+          if [ ! -f "$JAR_PATH" ]; then
+            echo "::error::JAR introuvable : $JAR_PATH"
+            ls -la build/libs/
+            exit 1
+          fi
+
+          SHA256=$(sha256sum "$JAR_PATH" | awk '{print $1}')
+          DOWNLOAD_URL="https://github.com/${REPO}/releases/download/${TAG}/pvpfaction-${MOD_VERSION}.jar"
+
+          echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
+          echo "download_url=$DOWNLOAD_URL" >> "$GITHUB_OUTPUT"
+
+          # Collect commit messages since previous tag for changelog
+          PREV_TAG=$(git tag --sort=-creatordate | grep -v "^${TAG}$" | head -n 1 || true)
+          if [ -n "$PREV_TAG" ]; then
+            git log "${PREV_TAG}..HEAD" --pretty=format:"%s" --no-merges | grep -v "\[skip ci\]" | head -n 15 > /tmp/commits.txt || true
+          else
+            git log -n 10 --pretty=format:"%s" --no-merges | grep -v "\[skip ci\]" > /tmp/commits.txt || true
+          fi
+
+          if [ "${{ steps.check_release.outputs.existing }}" = "true" ]; then
+            gh release upload "$TAG" "$JAR_PATH" --clobber
+          else
+            gh release create "$TAG" "$JAR_PATH" \
+              --title "PvP 1.8 Faction & Économie ${TAG}" \
+              --notes-file /tmp/commits.txt
+          fi
+
+      - name: Update version.json on main
+        if: steps.check_release.outputs.should_release == 'true'
+        env:
+          MOD_VERSION: ${{ steps.meta.outputs.version }}
+          SHA256: ${{ steps.publish.outputs.sha256 }}
+          DOWNLOAD_URL: ${{ steps.publish.outputs.download_url }}
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, pathlib
+
+          mod_version = os.environ["MOD_VERSION"]
+          sha256 = os.environ["SHA256"]
+          download_url = os.environ["DOWNLOAD_URL"]
+
+          version_file = pathlib.Path("version.json")
+          existing_changelog = None
+          if version_file.exists():
+              try:
+                  old_data = json.loads(version_file.read_text(encoding="utf-8"))
+                  if str(old_data.get("version", "")).lstrip("vV") == mod_version and old_data.get("changelog"):
+                      existing_changelog = old_data["changelog"]
+              except Exception:
+                  pass
+
+          if existing_changelog:
+              changelog = existing_changelog
+          else:
+              commits_path = pathlib.Path("/tmp/commits.txt")
+              lines = []
+              if commits_path.exists():
+                  lines = [l.strip() for l in commits_path.read_text(encoding="utf-8").splitlines() if l.strip()]
+              changelog = lines if lines else [f"Mise à jour v{mod_version}"]
+
+          payload = {
+              "version": mod_version,
+              "download_url": download_url,
+              "sha256": sha256,
+              "changelog": changelog,
+          }
+          version_file.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          PYEOF
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add version.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(release): update version.json for v${MOD_VERSION} [skip ci]"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi

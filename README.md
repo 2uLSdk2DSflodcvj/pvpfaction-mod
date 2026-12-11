@@ -19,10 +19,10 @@ Mod complet **bilingue Français / Anglais** client/serveur développé pour **M
 - **Configuration locale (`config/pvpfaction_updater.json`)** : générée automatiquement avec `"auto_update": true`, `"version_url"` pointant vers le `version.json` distant (GitHub Raw / Releases) et un timeout court de **4 secondes** (aucun blocage hors-ligne).
 - **Fenêtre native sombre (Java Swing) & Sécurité SHA-256** : affiche la nouvelle version, le `changelog` et une barre de progression en direct pendant le téléchargement dans `mods/pvpfaction-<version>.jar.tmp`, vérifie l'empreinte **SHA-256**, renomme le `.jar` validé et planifie la suppression différée (Windows `cmd` / Linux & macOS `sh`) de l'ancien `.jar` après la fermeture automatique (`System.exit(0)`).
 - **Vérification Client/Serveur & `/modversion`** : le serveur vérifie la version du mod de chaque joueur dès la connexion et déconnecte les clients non à jour avec un message explicite ; `/modversion` affiche en jeu la version installée.
-- **Publier une nouvelle version (`version.json`)** :
-  1. Augmentez `version` dans `gradle.properties` (ex : `1.1.0`) et compilez via `./gradlew build`.
-  2. Calculez le hash SHA-256 du JAR (`Get-FileHash build\libs\pvpfaction-1.1.0.jar -Algorithm SHA256` sous PowerShell ou `sha256sum build/libs/pvpfaction-1.1.0.jar` sous Linux/macOS).
-  3. Mettez à jour `version.json` avec le nouveau numéro, l'URL directe du `.jar`, le `sha256` et le `changelog`.
+- **Publier une nouvelle version automatiquement via GitHub Actions (`.github/workflows/release.yml`)** :
+  1. Modifiez uniquement `version=` dans `gradle.properties` (ex : `version=1.0.1`).
+  2. *(Optionnel)* Si vous souhaitez personnaliser les notes affichées aux joueurs, mettez `"version": "1.0.1"` et votre `"changelog"` dans `version.json` (sinon les messages de vos derniers commits seront utilisés automatiquement).
+  3. Faites `git commit` et `git push` sur `main` : **GitHub Actions** compile le `.jar` sous Java 25, exécute les tests JUnit, crée la **GitHub Release `v1.0.1`**, calcule le hash **SHA-256** et met à jour `version.json` tout seul. Tous les joueurs recevront automatiquement la mise à jour à leur prochain lancement !
 
 ---
 
