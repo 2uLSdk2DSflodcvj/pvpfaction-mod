@@ -6,6 +6,7 @@ import fr.pvpfaction.network.PvpNetworking;
 import fr.pvpfaction.registry.ModEntities;
 import fr.pvpfaction.updater.ModUpdaterCore;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -46,6 +47,11 @@ public class PvpFactionClientMod implements ClientModInitializer {
 			ClientScoreboardState.update(payload.visible(), payload.title(), payload.lines());
 		});
 
+		// Receive live /sell base prices & active player bonus multiplier (Rank + Faction)
+		ClientPlayNetworking.registerGlobalReceiver(PvpNetworking.SellPricesSyncPayload.TYPE, (payload, context) -> {
+			ClientSellPriceState.updateFromServer(payload.bonusMultiplier(), payload.basePrices());
+		});
+
 		// Open client-side Faction Rename / Create text prompt screen on server request
 		ClientPlayNetworking.registerGlobalReceiver(PvpNetworking.OpenTextPromptPayload.TYPE, (payload, context) -> {
 			Minecraft mc = context.client();
@@ -60,6 +66,12 @@ public class PvpFactionClientMod implements ClientModInitializer {
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			ClientCombatState.reset();
 			ClientScoreboardState.reset();
+			ClientSellPriceState.reset();
+		});
+
+		// Dynamic per-stack sell value tooltip inside /sell GUI (both top deposit slots & bottom player inventory)
+		ItemTooltipCallback.EVENT.register((stack, tooltipContext, tooltipType, lines) -> {
+			ClientSellPriceState.appendSellTooltipIfApplicable(Minecraft.getInstance(), stack, lines);
 		});
 
 		// Register Combat Tag pulsing red vignette HUD element + Sidebar Scoreboard HUD element

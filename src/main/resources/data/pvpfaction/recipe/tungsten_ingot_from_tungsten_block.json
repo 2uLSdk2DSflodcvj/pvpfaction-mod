@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "tungsten_ingot",
+  "ingredients": [
+    "pvpfaction:tungsten_block"
+  ],
+  "result": {
+    "count": 9,
+    "id": "pvpfaction:tungsten_ingot"
+  }
+}

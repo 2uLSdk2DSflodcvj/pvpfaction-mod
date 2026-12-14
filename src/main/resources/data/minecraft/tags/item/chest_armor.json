@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "pvpfaction:platinum_chestplate",
+    "pvpfaction:titanium_chestplate",
+    "pvpfaction:tungsten_chestplate"
+  ]
+}

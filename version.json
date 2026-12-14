@@ -1,11 +1,11 @@
 {
-  "version": "1.0.0",
-  "download_url": "https://github.com/2uLSdk2DSflodcvj/pvpfaction-mod/releases/download/v1.0.0/pvpfaction-1.0.0.jar",
-  "sha256": "09ca7e3b5de93b2cf1d1627cab8e84677b04b107b78c81d8bec41231619d3b95",
+  "version": "1.1.0",
+  "download_url": "https://github.com/2uLSdk2DSflodcvj/pvpfaction-mod/releases/download/v1.1.0/pvpfaction-1.1.0.jar",
+  "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
   "changelog": [
-    "Système complet PvP 1.8 (Knockback stabilisé, Sword Blocking, Haches 1.8, Canne à pêche, Pommes Cheat)",
-    "Factions, Menu Général /f menu, 8 Améliorations payantes & Banque 108 slots",
-    "Repérage Nature : PNJ Contrebandier, Boussole de Pilleur & Potions de Traceur de TP",
-    "Support bilingue Français / Anglais (/lang fr|en|auto) & Auto-Updater sécurisé SHA-256"
+    "3 Nouveaux Minerais Endgame : Platine (montagnes enneigées), Titane (badlands/déserts) et Tungstène (deep dark/dripstone caves)",
+    "Équipements complets Platine, Titane & Tungstène (outils, épées/haches 1.8, armures 20/22/24 pts + robustesse & résistance au recul)",
+    "Intégration économique /sell & Grille des tarifs (Platine 250/350/3 150 $, Titane 550/750/6 750 $, Tungstène 1 100/1 500/13 500 $)",
+    "Nouveau tooltip dynamique en temps réel dans le GUI /sell (Prix unitaire & Valeur du stack avec bonus Grade + Faction)"
   ]
 }

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 2.2,
+  "group": "tungsten_ingot",
+  "ingredient": "pvpfaction:raw_tungsten",
+  "result": {
+    "id": "pvpfaction:tungsten_ingot"
+  }
+}

@@ -9,7 +9,9 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public final class PvpNetworking {
 	public static final int PROMPT_RENAME_FACTION = 0;
@@ -165,6 +167,25 @@ public final class PvpNetworking {
 		}
 	}
 
+	public record SellPricesSyncPayload(double bonusMultiplier, Map<String, Double> basePrices) implements CustomPacketPayload {
+		public static final CustomPacketPayload.Type<SellPricesSyncPayload> TYPE =
+			new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(PvpFactionMod.MOD_ID, "sell_prices_sync"));
+
+		public static final StreamCodec<RegistryFriendlyByteBuf, SellPricesSyncPayload> CODEC =
+			StreamCodec.composite(
+				ByteBufCodecs.DOUBLE,
+				SellPricesSyncPayload::bonusMultiplier,
+				ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8, ByteBufCodecs.DOUBLE),
+				SellPricesSyncPayload::basePrices,
+				SellPricesSyncPayload::new
+			);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
 	private static boolean registered = false;
 
 	public static synchronized void registerPayloads() {
@@ -179,5 +200,6 @@ public final class PvpNetworking {
 		PayloadTypeRegistry.clientboundPlay().register(OpenTextPromptPayload.TYPE, OpenTextPromptPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(CombatStateSyncPayload.TYPE, CombatStateSyncPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ScoreboardSyncPayload.TYPE, ScoreboardSyncPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(SellPricesSyncPayload.TYPE, SellPricesSyncPayload.CODEC);
 	}
 }

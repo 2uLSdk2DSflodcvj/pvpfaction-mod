@@ -515,4 +515,98 @@ class PvpFactionModTests {
 		assertTrue(linuxCmd.get(2).startsWith("sleep 2 && rm -f \""));
 		assertTrue(linuxCmd.get(2).contains("pvpfaction-1.0.0.jar\""));
 	}
+
+	@Test
+	void testEndgameOresArmorCurveSellPricesAndAssets(@TempDir Path tempDir) throws Exception {
+		// 1. Verify exact /sell base prices for Platinum, Titanium, and Tungsten
+		ModConfig cfg = new ModConfig();
+		assertEquals(250.0, cfg.sellPrices.get("pvpfaction:raw_platinum"), 0.001);
+		assertEquals(350.0, cfg.sellPrices.get("pvpfaction:platinum_ingot"), 0.001);
+		assertEquals(3150.0, cfg.sellPrices.get("pvpfaction:platinum_block"), 0.001);
+
+		assertEquals(550.0, cfg.sellPrices.get("pvpfaction:raw_titanium"), 0.001);
+		assertEquals(750.0, cfg.sellPrices.get("pvpfaction:titanium_ingot"), 0.001);
+		assertEquals(6750.0, cfg.sellPrices.get("pvpfaction:titanium_block"), 0.001);
+
+		assertEquals(1100.0, cfg.sellPrices.get("pvpfaction:raw_tungsten"), 0.001);
+		assertEquals(1500.0, cfg.sellPrices.get("pvpfaction:tungsten_ingot"), 0.001);
+		assertEquals(13500.0, cfg.sellPrices.get("pvpfaction:tungsten_block"), 0.001);
+
+		// Verify auto-backfill when loading an older config file that didn't have the new ores yet
+		Path oldCfgPath = tempDir.resolve("pvpfaction.json");
+		java.nio.file.Files.writeString(oldCfgPath, "{\"sellPrices\":{\"minecraft:coal\":4.0}}");
+		ModConfig migrated = ModConfig.load(oldCfgPath);
+		assertEquals(4.0, migrated.sellPrices.get("minecraft:coal"), 0.001);
+		assertEquals(1500.0, migrated.sellPrices.get("pvpfaction:tungsten_ingot"), 0.001);
+
+		// 2. Verify Endgame 1.8 Armor damage absorption curve:
+		// Vanilla Diamond (20/8) & Netherite (20/12) remain at exact classic 1.8 80% reduction (2.0 remaining on 10.0)
+		float dmgDiamond = Combat18Helper.calculate18ArmorAfterAbsorb(10.0F, 20.0F, 8.0F);
+		float dmgNetherite = Combat18Helper.calculate18ArmorAfterAbsorb(10.0F, 20.0F, 12.0F);
+		float dmgPlatinum = Combat18Helper.calculate18ArmorAfterAbsorb(10.0F, 20.0F, 14.0F);
+		float dmgTitanium = Combat18Helper.calculate18ArmorAfterAbsorb(10.0F, 22.0F, 18.0F);
+		float dmgTungsten = Combat18Helper.calculate18ArmorAfterAbsorb(10.0F, 24.0F, 24.0F);
+
+		assertEquals(2.0F, dmgDiamond, 0.001F);
+		assertEquals(2.0F, dmgNetherite, 0.001F);
+		assertTrue(dmgPlatinum < dmgNetherite, "Platinum (20 armor, 14 toughness) must mitigate more than Netherite");
+		assertTrue(dmgTitanium < dmgPlatinum, "Titanium (22 armor, 18 toughness) must mitigate more than Platinum");
+		assertTrue(dmgTungsten < dmgTitanium, "Tungsten (24 armor, 24 toughness) must mitigate more than Titanium");
+		assertTrue(dmgTungsten > 0.5F);
+
+		// 3. Validate all generated JSON resources, PNG textures, worldgen features & FR/EN lang files
+		Path resRoot = Path.of("src", "main", "resources");
+		com.google.gson.JsonObject frLang = com.google.gson.JsonParser.parseString(
+			java.nio.file.Files.readString(resRoot.resolve("assets/pvpfaction/lang/fr_fr.json"))
+		).getAsJsonObject();
+		com.google.gson.JsonObject enLang = com.google.gson.JsonParser.parseString(
+			java.nio.file.Files.readString(resRoot.resolve("assets/pvpfaction/lang/en_us.json"))
+		).getAsJsonObject();
+
+		assertTrue(frLang.has("pvpfaction.sell.tooltip.unit"));
+		assertTrue(frLang.has("pvpfaction.sell.tooltip.stack"));
+		assertTrue(frLang.has("pvpfaction.sell.tooltip.unsellable"));
+		assertTrue(enLang.has("pvpfaction.sell.tooltip.unit"));
+		assertTrue(enLang.has("pvpfaction.sell.tooltip.stack"));
+		assertTrue(enLang.has("pvpfaction.sell.tooltip.unsellable"));
+
+		for (String tier : List.of("platinum", "titanium", "tungsten")) {
+			// Equipment asset & 3D textures
+			assertTrue(java.nio.file.Files.exists(resRoot.resolve("assets/pvpfaction/equipment/" + tier + ".json")));
+			assertTrue(java.nio.file.Files.exists(resRoot.resolve("assets/pvpfaction/textures/entity/equipment/humanoid/" + tier + ".png")));
+			assertTrue(java.nio.file.Files.exists(resRoot.resolve("assets/pvpfaction/textures/entity/equipment/humanoid_leggings/" + tier + ".png")));
+			assertTrue(java.nio.file.Files.exists(resRoot.resolve("assets/pvpfaction/textures/entity/equipment/humanoid_baby/" + tier + ".png")));
+
+			// Worldgen feature & placed_feature
+			com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(resRoot.resolve("data/pvpfaction/worldgen/feature/ore_" + tier + ".json")));
+			com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(resRoot.resolve("data/pvpfaction/worldgen/placed_feature/ore_" + tier + ".json")));
+
+			// Items, models, textures, recipes & translations
+			for (String item : List.of(
+				"raw_" + tier, tier + "_ingot", tier + "_nugget",
+				tier + "_sword", tier + "_axe", tier + "_pickaxe", tier + "_shovel", tier + "_hoe",
+				tier + "_helmet", tier + "_chestplate", tier + "_leggings", tier + "_boots"
+			)) {
+				assertTrue(frLang.has("item.pvpfaction." + item), "Missing FR translation for " + item);
+				assertTrue(enLang.has("item.pvpfaction." + item), "Missing EN translation for " + item);
+				assertTrue(java.nio.file.Files.exists(resRoot.resolve("assets/pvpfaction/items/" + item + ".json")), "Missing 26.3 item def for " + item);
+				assertTrue(java.nio.file.Files.exists(resRoot.resolve("assets/pvpfaction/models/item/" + item + ".json")), "Missing model for " + item);
+				assertTrue(java.nio.file.Files.exists(resRoot.resolve("assets/pvpfaction/textures/item/" + item + ".png")), "Missing texture for " + item);
+			}
+		}
+
+		for (String block : List.of(
+			"platinum_ore", "deepslate_platinum_ore", "platinum_block",
+			"deepslate_titanium_ore", "titanium_block",
+			"deepslate_tungsten_ore", "tungsten_block"
+		)) {
+			assertTrue(frLang.has("block.pvpfaction." + block), "Missing FR block translation for " + block);
+			assertTrue(enLang.has("block.pvpfaction." + block), "Missing EN block translation for " + block);
+			assertTrue(java.nio.file.Files.exists(resRoot.resolve("assets/pvpfaction/blockstates/" + block + ".json")));
+			assertTrue(java.nio.file.Files.exists(resRoot.resolve("assets/pvpfaction/models/block/" + block + ".json")));
+			assertTrue(java.nio.file.Files.exists(resRoot.resolve("assets/pvpfaction/items/" + block + ".json")));
+			assertTrue(java.nio.file.Files.exists(resRoot.resolve("assets/pvpfaction/textures/block/" + block + ".png")));
+			com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(resRoot.resolve("data/pvpfaction/loot_table/blocks/" + block + ".json")));
+		}
+	}
 }

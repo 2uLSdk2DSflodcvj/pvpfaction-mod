@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:scattered_ore",
+  "discard_chance_on_air_exposure": 0.5,
+  "size": 2,
+  "targets": [
+    {
+      "state": "pvpfaction:deepslate_tungsten_ore",
+      "target": {
+        "predicate_type": "minecraft:tag_match",
+        "tag": "minecraft:deepslate_ore_replaceables"
+      }
+    }
+  ]
+}

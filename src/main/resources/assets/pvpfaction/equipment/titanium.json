@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "pvpfaction:titanium"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "pvpfaction:titanium"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "pvpfaction:titanium"
+      }
+    ]
+  }
+}

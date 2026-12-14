@@ -7,7 +7,9 @@ import fr.pvpfaction.i18n.I18n;
 import fr.pvpfaction.i18n.Lang;
 import fr.pvpfaction.logic.TrackingItems;
 import fr.pvpfaction.model.PlayerProfile;
+import fr.pvpfaction.network.PvpNetworking;
 import fr.pvpfaction.util.ModUtil;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -21,6 +23,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
+import java.util.HashMap;
 import java.util.List;
 
 public class EconomyManager {
@@ -111,6 +114,7 @@ public class EconomyManager {
 		Lang lang = I18n.langOf(player);
 		boolean en = (lang == Lang.EN);
 		PlayerProfile profile = ctx.players().getOrCreate(player);
+		syncClientSellPrices(player, profile);
 		SimpleContainer container = new SimpleContainer(54);
 
 		Runnable refreshControlBar = () -> {
@@ -265,6 +269,13 @@ public class EconomyManager {
 			},
 			Component.literal(en ? "§8Sell Items (/sell)" : "§8Vente d'Objets (/sell)")
 		));
+	}
+
+	public void syncClientSellPrices(ServerPlayer player, PlayerProfile profile) {
+		if (ServerPlayNetworking.canSend(player, PvpNetworking.SellPricesSyncPayload.TYPE)) {
+			double bonusMult = 1.0 + getTotalSellBonusRatio(profile);
+			ServerPlayNetworking.send(player, new PvpNetworking.SellPricesSyncPayload(bonusMult, new HashMap<>(ctx.config().sellPrices)));
+		}
 	}
 
 	private void executeSellAllInGui(ServerPlayer player, PlayerProfile profile, SimpleContainer container) {

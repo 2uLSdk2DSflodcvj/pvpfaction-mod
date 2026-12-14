@@ -1,5 +1,6 @@
 package fr.pvpfaction.logic;
 
+import fr.pvpfaction.registry.ModItems;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
@@ -60,6 +61,7 @@ public final class CraftSignatureHelper {
 		}
 		Item item = stack.getItem();
 		if (EXPLICIT_WEAPONS_AND_ARMOR.contains(item)
+			|| ModItems.ALL_SIGNABLE_CUSTOM_GEAR.contains(item)
 			|| item instanceof BowItem
 			|| item instanceof CrossbowItem
 			|| item instanceof TridentItem

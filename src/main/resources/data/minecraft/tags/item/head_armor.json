@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "pvpfaction:platinum_helmet",
+    "pvpfaction:titanium_helmet",
+    "pvpfaction:tungsten_helmet"
+  ]
+}

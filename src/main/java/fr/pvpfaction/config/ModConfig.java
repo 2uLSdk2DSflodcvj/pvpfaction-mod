@@ -180,6 +180,17 @@ public class ModConfig {
 		prices.put("minecraft:netherite_ingot", 1200.0);
 		prices.put("minecraft:netherite_block", 10800.0);
 
+		// Endgame Ores (Platine, Titane, Tungstène)
+		prices.put("pvpfaction:raw_platinum", 250.0);
+		prices.put("pvpfaction:platinum_ingot", 350.0);
+		prices.put("pvpfaction:platinum_block", 3150.0);
+		prices.put("pvpfaction:raw_titanium", 550.0);
+		prices.put("pvpfaction:titanium_ingot", 750.0);
+		prices.put("pvpfaction:titanium_block", 6750.0);
+		prices.put("pvpfaction:raw_tungsten", 1100.0);
+		prices.put("pvpfaction:tungsten_ingot", 1500.0);
+		prices.put("pvpfaction:tungsten_block", 13500.0);
+
 		// Agriculture & Farming
 		prices.put("minecraft:wheat", 2.5);
 		prices.put("minecraft:hay_block", 22.5);
@@ -251,6 +262,8 @@ public class ModConfig {
 				if (loaded != null) {
 					if (loaded.sellPrices == null) {
 						loaded.sellPrices = createDefaultSellPrices();
+					} else {
+						createDefaultSellPrices().forEach(loaded.sellPrices::putIfAbsent);
 					}
 					if (loaded.ranks == null) {
 						loaded.ranks = createDefaultRanks();

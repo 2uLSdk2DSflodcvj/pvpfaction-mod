@@ -1,5 +1,6 @@
 package fr.pvpfaction.logic;
 
+import fr.pvpfaction.registry.ModItems;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -59,7 +60,7 @@ public final class Combat18Helper {
 	}
 
 	public static boolean isSword(ItemStack stack) {
-		return !stack.isEmpty() && stack.is(ItemTags.SWORDS);
+		return !stack.isEmpty() && (ModItems.CUSTOM_SWORDS.contains(stack.getItem()) || stack.is(ItemTags.SWORDS));
 	}
 
 	/**
@@ -171,13 +172,19 @@ public final class Combat18Helper {
 		if (item == Items.IRON_SWORD) return 6.0F;
 		if (item == Items.DIAMOND_SWORD) return 7.0F;
 		if (item == Items.NETHERITE_SWORD) return 8.0F;
+		if (item == ModItems.PLATINUM_SWORD) return 8.5F;
+		if (item == ModItems.TITANIUM_SWORD) return 9.5F;
+		if (item == ModItems.TUNGSTEN_SWORD) return 10.5F;
 
-		// Axes (1.8: strictly 1 point less than sword: 3, 4, 5, 6, 7)
+		// Axes (1.8: strictly 1 point less than sword: 3, 4, 5, 6, 7, 7.5, 8.5, 9.5)
 		if (item == Items.WOODEN_AXE || item == Items.GOLDEN_AXE) return 3.0F;
 		if (item == Items.STONE_AXE || item == Items.COPPER_AXE) return 4.0F;
 		if (item == Items.IRON_AXE) return 5.0F;
 		if (item == Items.DIAMOND_AXE) return 6.0F;
 		if (item == Items.NETHERITE_AXE) return 7.0F;
+		if (item == ModItems.PLATINUM_AXE) return 7.5F;
+		if (item == ModItems.TITANIUM_AXE) return 8.5F;
+		if (item == ModItems.TUNGSTEN_AXE) return 9.5F;
 
 		// Pickaxes (1.8)
 		if (item == Items.WOODEN_PICKAXE || item == Items.GOLDEN_PICKAXE) return 2.0F;
@@ -230,13 +237,23 @@ public final class Combat18Helper {
 	}
 
 	/**
-	 * Formule d'armure de Minecraft 1.8 : 4% de réduction par point d'armure (jusqu'à 80% pour 20 points),
-	 * sans dégradation liée à l'armor toughness de la 1.9.
+	 * Formule d'armure de Minecraft 1.8 (4 % par point d'armure jusqu'à 20 = 80 % de réduction),
+	 * étendue proprement pour les 3 paliers endgame dépassant la Netherite (Platine 20/14, Titane 22/18, Tungstène 24/24).
 	 */
 	public static float calculate18ArmorAfterAbsorb(float damage, float armorPoints) {
-		float clampedArmor = Math.max(0.0F, Math.min(20.0F, armorPoints));
-		float reduction = clampedArmor * 0.04F;
-		return damage * (1.0F - reduction);
+		return calculate18ArmorAfterAbsorb(damage, armorPoints, 0.0F);
+	}
+
+	public static float calculate18ArmorAfterAbsorb(float damage, float armorPoints, float armorToughness) {
+		float baseClamped = Math.max(0.0F, Math.min(20.0F, armorPoints));
+		float afterBase18 = damage * (1.0F - baseClamped * 0.04F);
+		if (armorPoints <= 20.0F && armorToughness <= 12.0F) {
+			return afterBase18;
+		}
+		float extraArmor = Math.max(0.0F, armorPoints - 20.0F);
+		float extraToughness = Math.max(0.0F, armorToughness - 12.0F);
+		float endgameMitigation = 1.0F / (1.0F + extraArmor * 0.08F + extraToughness * 0.04F);
+		return afterBase18 * endgameMitigation;
 	}
 
 	/**

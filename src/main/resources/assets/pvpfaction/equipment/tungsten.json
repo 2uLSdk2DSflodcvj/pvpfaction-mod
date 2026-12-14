@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "pvpfaction:tungsten"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "pvpfaction:tungsten"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "pvpfaction:tungsten"
+      }
+    ]
+  }
+}

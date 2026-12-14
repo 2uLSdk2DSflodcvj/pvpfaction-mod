@@ -58,6 +58,12 @@ Mod complet **bilingue Français / Anglais** client/serveur développé pour **M
 6. **Scoreboard Latéral (*No-Flicker*), Combat Tag 30s, Duels P4U3, Économie, Trade, Primes & Elo**
    - Scoreboard temps réel (`/sb`), Combat Tag 30s avec vignette rouge pulsante, Duels Full P4U3 isolés, `/sell` + Grille des tarifs, `/trade` Objets contre Argent, Primes `/bounty`, vol PvP 5 %, Killstreaks et Gloire Elo.
 
+7. **Trois Nouveaux Minerais Endgame (Platine, Titane & Tungstène) et Tooltip Dynamique `/sell`**
+   - **Platine** *(Hautes montagnes enneigées, Y -58 à 16, 2 filons/chunk, pioche Diamant+)* : durabilité 2 400, Épée 8.5 / Hache 7.5, Armure 20 pts + 14 robustesse, vente `/sell` `250 $ / 350 $ / 3 150 $`.
+   - **Titane** *(Badlands & Déserts, Deepslate Y -64 à -16, 1 filon/chunk, pioche Platine/Netherite+)* : durabilité 3 200, Épée 9.5 / Hache 8.5, Armure 22 pts + 18 robustesse, vente `/sell` `550 $ / 750 $ / 6 750 $`.
+   - **Tungstène** *(Deep Dark & Dripstone Caves, Deepslate Y -64 à -32, 1-2 blocs, ~0.5 filon/chunk, pioche Titane+)* : durabilité 4 500, Épée 10.5 / Hache 9.5, Armure 24 pts + 24 robustesse + +10 % résistance au recul/pièce, vente `/sell` `1 100 $ / 1 500 $ / 13 500 $`.
+   - **Infobulle de prix par stack en direct dans `/sell`** : affiche au survol de tout objet dans le GUI `/sell` (dépôt et inventaire) le `Prix unitaire` et la `Valeur du stack (xQuantité)` incluant les bonus actifs (ou `Non vendable`).
+
 ---
 
 ## Compilation

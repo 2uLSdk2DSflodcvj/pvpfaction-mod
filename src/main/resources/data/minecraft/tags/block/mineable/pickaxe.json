@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "pvpfaction:platinum_ore",
+    "pvpfaction:deepslate_platinum_ore",
+    "pvpfaction:platinum_block",
+    "pvpfaction:deepslate_titanium_ore",
+    "pvpfaction:titanium_block",
+    "pvpfaction:deepslate_tungsten_ore",
+    "pvpfaction:tungsten_block"
+  ]
+}

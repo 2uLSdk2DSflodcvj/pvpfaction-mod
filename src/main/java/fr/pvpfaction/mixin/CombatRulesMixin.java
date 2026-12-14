@@ -23,7 +23,7 @@ public abstract class CombatRulesMixin {
 	) {
 		ModContext ctx = ModContext.get();
 		if (ctx == null || ctx.config().enable18DamageAndArmor) {
-			cir.setReturnValue(Combat18Helper.calculate18ArmorAfterAbsorb(damage, armorValue));
+			cir.setReturnValue(Combat18Helper.calculate18ArmorAfterAbsorb(damage, armorValue, armorToughness));
 		}
 	}
 }

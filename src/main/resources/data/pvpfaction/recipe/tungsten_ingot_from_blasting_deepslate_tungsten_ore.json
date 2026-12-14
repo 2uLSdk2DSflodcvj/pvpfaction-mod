@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "cookingtime": 100,
+  "experience": 2.2,
+  "group": "tungsten_ingot",
+  "ingredient": "pvpfaction:deepslate_tungsten_ore",
+  "result": {
+    "id": "pvpfaction:tungsten_ingot"
+  }
+}

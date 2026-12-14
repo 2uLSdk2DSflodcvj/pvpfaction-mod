@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "pvpfaction:platinum_pickaxe",
+    "pvpfaction:titanium_pickaxe",
+    "pvpfaction:tungsten_pickaxe"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "pvpfaction:platinum_axe",
+    "pvpfaction:titanium_axe",
+    "pvpfaction:tungsten_axe"
+  ]
+}

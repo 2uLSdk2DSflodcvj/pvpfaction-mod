@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "pvpfaction:platinum"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "pvpfaction:platinum"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "pvpfaction:platinum"
+      }
+    ]
+  }
+}

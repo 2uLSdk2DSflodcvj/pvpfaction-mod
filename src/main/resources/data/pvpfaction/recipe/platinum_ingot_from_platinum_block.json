@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "platinum_ingot",
+  "ingredients": [
+    "pvpfaction:platinum_block"
+  ],
+  "result": {
+    "count": 9,
+    "id": "pvpfaction:platinum_ingot"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "tungsten_ingot",
+  "key": {
+    "#": "pvpfaction:tungsten_nugget"
+  },
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "result": {
+    "id": "pvpfaction:tungsten_ingot"
+  }
+}

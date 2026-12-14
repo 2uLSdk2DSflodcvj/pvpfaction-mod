@@ -8,8 +8,11 @@ import fr.pvpfaction.logic.TrackingItems;
 import fr.pvpfaction.logic.Weapon18ComponentModifier;
 import fr.pvpfaction.manager.DuelManager;
 import fr.pvpfaction.network.PvpNetworking;
+import fr.pvpfaction.registry.ModBlocks;
 import fr.pvpfaction.registry.ModEffects;
 import fr.pvpfaction.registry.ModEntities;
+import fr.pvpfaction.registry.ModItems;
+import fr.pvpfaction.registry.ModWorldgen;
 import fr.pvpfaction.updater.ModUpdaterCore;
 import fr.pvpfaction.util.ModUtil;
 import net.fabricmc.api.ModInitializer;
@@ -58,6 +61,9 @@ public class PvpFactionMod implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		ModBlocks.register();
+		ModItems.register();
+		ModWorldgen.register();
 		ModEffects.register();
 		ModEntities.register();
 		Weapon18ComponentModifier.register();
