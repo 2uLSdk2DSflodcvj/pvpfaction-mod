@@ -609,4 +609,77 @@ class PvpFactionModTests {
 			com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(resRoot.resolve("data/pvpfaction/loot_table/blocks/" + block + ".json")));
 		}
 	}
+
+	@Test
+	void testPhilosopheBackCommandExpirationConfigAndSqlitePersistence(@TempDir Path tempDir) throws Exception {
+		// 1. Default config & legacy config migration for /back
+		ModConfig cfg = new ModConfig();
+		assertEquals(600, cfg.backMaxSecondsAfterDeath);
+		assertTrue(cfg.blockedCommandsInCombat.contains("back"));
+
+		Path legacyCfgPath = tempDir.resolve("legacy_pvpfaction.json");
+		java.nio.file.Files.writeString(legacyCfgPath, "{\"blockedCommandsInCombat\":[\"spawn\",\"home\"]}");
+		ModConfig migratedCfg = ModConfig.load(legacyCfgPath);
+		assertTrue(migratedCfg.blockedCommandsInCombat.contains("back"), "Legacy config must auto-add 'back' to combat-blocked commands");
+		assertEquals(600, migratedCfg.backMaxSecondsAfterDeath);
+
+		// 2. Rank gating: only PHILOSOPHE satisfies Rank.PHILOSOPHE
+		assertFalse(Rank.ESCLAVE.isAtLeast(Rank.PHILOSOPHE));
+		assertFalse(Rank.PAYSAN.isAtLeast(Rank.PHILOSOPHE));
+		assertFalse(Rank.SOLDAT.isAtLeast(Rank.PHILOSOPHE));
+		assertTrue(Rank.PHILOSOPHE.isAtLeast(Rank.PHILOSOPHE));
+
+		// 3. 10-minute (600s) death window boundary logic
+		UUID uuid = UUID.randomUUID();
+		PlayerProfile profile = new PlayerProfile(uuid, "Socrate", 1000);
+		profile.setRank(Rank.PHILOSOPHE);
+
+		long t0 = 1_700_000_000_000L;
+		assertFalse(profile.isBackAvailable(t0, 600), "No death recorded yet");
+		assertEquals(0, profile.getRemainingBackSeconds(t0, 600));
+
+		LocationData deathSpot = new LocationData("minecraft:the_nether", 128.5, 64.0, -340.25, 90.0F, -15.0F);
+		profile.recordDeath(deathSpot, t0);
+
+		assertTrue(profile.isBackAvailable(t0, 600));
+		assertEquals(600, profile.getRemainingBackSeconds(t0, 600));
+
+		// 5 minutes after death -> 300s left
+		assertTrue(profile.isBackAvailable(t0 + 300_000L, 600));
+		assertEquals(300, profile.getRemainingBackSeconds(t0 + 300_000L, 600));
+
+		// Exact 10-minute boundary (600,000 ms) -> still valid
+		assertTrue(profile.isBackAvailable(t0 + 600_000L, 600));
+
+		// 10 minutes + 1 ms -> expired!
+		assertFalse(profile.isBackAvailable(t0 + 600_001L, 600));
+		assertEquals(0, profile.getRemainingBackSeconds(t0 + 600_001L, 600));
+
+		// 4. SQLite persistence & clearLastDeath round-trip
+		Path dbPath = tempDir.resolve("pvpfaction_back.db");
+		try (DatabaseManager db = new DatabaseManager(dbPath)) {
+			db.savePlayer(profile);
+			Map<UUID, PlayerProfile> loaded = db.loadAllPlayers(1000);
+			PlayerProfile reloaded = loaded.get(uuid);
+			assertNotNull(reloaded);
+			assertEquals(Rank.PHILOSOPHE, reloaded.getRank());
+			assertEquals(t0, reloaded.getLastDeathEpochMs());
+			assertNotNull(reloaded.getLastDeathLocation());
+			assertEquals("minecraft:the_nether", reloaded.getLastDeathLocation().dimension());
+			assertEquals(128.5, reloaded.getLastDeathLocation().x(), 0.001);
+			assertEquals(64.0, reloaded.getLastDeathLocation().y(), 0.001);
+			assertEquals(-340.25, reloaded.getLastDeathLocation().z(), 0.001);
+			assertEquals(90.0F, reloaded.getLastDeathLocation().yaw(), 0.001F);
+			assertEquals(-15.0F, reloaded.getLastDeathLocation().pitch(), 0.001F);
+			assertTrue(reloaded.isBackAvailable(t0 + 120_000L, 600));
+
+			reloaded.clearLastDeath();
+			db.savePlayer(reloaded);
+			PlayerProfile afterClear = db.loadAllPlayers(1000).get(uuid);
+			assertNotNull(afterClear);
+			assertNull(afterClear.getLastDeathLocation());
+			assertEquals(0L, afterClear.getLastDeathEpochMs());
+			assertFalse(afterClear.isBackAvailable(t0 + 120_000L, 600));
+		}
+	}
 }

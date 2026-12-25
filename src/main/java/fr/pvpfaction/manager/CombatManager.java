@@ -273,6 +273,7 @@ public class CombatManager {
 		}
 		activeTags.remove(quittingPlayer.getUUID());
 
+		ctx.teleports().recordDeathLocation(quittingPlayer);
 		ServerLevel level = (ServerLevel) quittingPlayer.level();
 		dropEverythingOnGround(quittingPlayer, level);
 		quittingPlayer.setHealth(0.0F);

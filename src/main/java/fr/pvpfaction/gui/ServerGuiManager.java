@@ -136,12 +136,12 @@ public class ServerGuiManager {
 		container.setItem(16, buildRankCard(profile, Rank.PHILOSOPHE, Items.ENCHANTED_BOOK, sPhilo, lang, en ? List.of(
 			"§8• §f" + sPhilo.maxHomes + " max homes",
 			"§8• §bInstant §fteleportation (0s)",
-			"§8• §fCommands §6/ec§f, §6/eat §7(5 min) §fand §6/bank §7(27 slots)",
+			"§8• §fCommands §6/back §7(10 min)§f, §6/ec§f, §6/eat §7(5 min)§f, §6/bank §7(27 slots)",
 			"§8• §f/sell bonus: §a+" + (int) Math.round(sPhilo.sellBonusRatio * 100) + " %"
 		) : List.of(
 			"§8• §f" + sPhilo.maxHomes + " homes maximum",
 			"§8• §fTéléportation §binstantanée (0s)",
-			"§8• §fCommandes §6/ec§f, §6/eat §7(5 min) §fet §6/bank §7(27 slots)",
+			"§8• §fCommandes §6/back §7(10 min)§f, §6/ec§f, §6/eat §7(5 min)§f, §6/bank §7(27 slots)",
 			"§8• §fBonus vente /sell : §a+" + (int) Math.round(sPhilo.sellBonusRatio * 100) + " %"
 		)));
 

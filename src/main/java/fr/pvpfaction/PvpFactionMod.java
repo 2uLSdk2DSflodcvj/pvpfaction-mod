@@ -7,6 +7,7 @@ import fr.pvpfaction.logic.Combat18Helper;
 import fr.pvpfaction.logic.TrackingItems;
 import fr.pvpfaction.logic.Weapon18ComponentModifier;
 import fr.pvpfaction.manager.DuelManager;
+import fr.pvpfaction.model.Rank;
 import fr.pvpfaction.network.PvpNetworking;
 import fr.pvpfaction.registry.ModBlocks;
 import fr.pvpfaction.registry.ModEffects;
@@ -323,6 +324,16 @@ public class PvpFactionMod implements ModInitializer {
 				if (ctx.duels().isInDuel(victim.getUUID())) {
 					ctx.duels().handlePotentialLethalDamage(victim, server);
 					return;
+				}
+
+				// Record death location for /back (Philosophe: valid up to 10 minutes after death)
+				ctx.teleports().recordDeathLocation(victim);
+				var victimBackProf = ctx.players().getOrCreate(victim);
+				if (victimBackProf.getRank().isAtLeast(Rank.PHILOSOPHE)) {
+					int maxMin = Math.max(1, ctx.config().backMaxSecondsAfterDeath / 60);
+					I18n.sendChat(victim,
+						"§6✦ §eAvantage Philosophe : §fTapez §6/back §fpour retourner sur votre lieu de mort §7(max " + maxMin + " min)§f.",
+						"§6✦ §ePhilosopher Perk: §fType §6/back §fto return to your death location §7(max " + maxMin + " min)§f.");
 				}
 
 				ServerPlayer killer = resolvePlayerAttacker(damageSource);

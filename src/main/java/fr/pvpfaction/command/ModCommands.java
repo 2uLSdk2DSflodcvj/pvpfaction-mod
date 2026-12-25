@@ -655,6 +655,13 @@ public final class ModCommands {
 			})
 		);
 
+		dispatcher.register(Commands.literal("back")
+			.executes(c -> {
+				ModContext.get().teleports().teleportBack(c.getSource().getPlayerOrException(), c.getSource().getServer());
+				return 1;
+			})
+		);
+
 		// ========================
 		// 11. FONCTIONNALITÉS ADMINISTRATEUR (Permission niveau 4)
 		// ========================

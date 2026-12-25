@@ -62,13 +62,27 @@ public class DatabaseManager implements AutoCloseable {
 					rank TEXT NOT NULL DEFAULT 'ESCLAVE',
 					personal_bank TEXT NOT NULL DEFAULT '',
 					last_eat_ms INTEGER NOT NULL DEFAULT 0,
-					last_ega_ms INTEGER NOT NULL DEFAULT 0
+					last_ega_ms INTEGER NOT NULL DEFAULT 0,
+					last_death_dim TEXT,
+					last_death_x REAL NOT NULL DEFAULT 0.0,
+					last_death_y REAL NOT NULL DEFAULT 0.0,
+					last_death_z REAL NOT NULL DEFAULT 0.0,
+					last_death_yaw REAL NOT NULL DEFAULT 0.0,
+					last_death_pitch REAL NOT NULL DEFAULT 0.0,
+					last_death_ms INTEGER NOT NULL DEFAULT 0
 				);
 				""");
 			ensureColumnExists(st, "players", "power", "INTEGER NOT NULL DEFAULT 10");
 			ensureColumnExists(st, "players", "scoreboard_enabled", "INTEGER NOT NULL DEFAULT 1");
 			ensureColumnExists(st, "players", "lang_pref", "TEXT NOT NULL DEFAULT 'AUTO'");
 			ensureColumnExists(st, "players", "killstreak", "INTEGER NOT NULL DEFAULT 0");
+			ensureColumnExists(st, "players", "last_death_dim", "TEXT");
+			ensureColumnExists(st, "players", "last_death_x", "REAL NOT NULL DEFAULT 0.0");
+			ensureColumnExists(st, "players", "last_death_y", "REAL NOT NULL DEFAULT 0.0");
+			ensureColumnExists(st, "players", "last_death_z", "REAL NOT NULL DEFAULT 0.0");
+			ensureColumnExists(st, "players", "last_death_yaw", "REAL NOT NULL DEFAULT 0.0");
+			ensureColumnExists(st, "players", "last_death_pitch", "REAL NOT NULL DEFAULT 0.0");
+			ensureColumnExists(st, "players", "last_death_ms", "INTEGER NOT NULL DEFAULT 0");
 			st.execute("""
 				CREATE TABLE IF NOT EXISTS homes (
 					player_uuid TEXT NOT NULL,
@@ -237,6 +251,18 @@ public class DatabaseManager implements AutoCloseable {
 				p.setPersonalBankBase64(rs.getString("personal_bank"));
 				p.setLastEatEpochMs(rs.getLong("last_eat_ms"));
 				p.setLastEgaEpochMs(rs.getLong("last_ega_ms"));
+				String deathDim = rs.getString("last_death_dim");
+				long deathMs = rs.getLong("last_death_ms");
+				if (deathDim != null && !deathDim.isBlank() && deathMs > 0L) {
+					p.recordDeath(new LocationData(
+						deathDim,
+						rs.getDouble("last_death_x"),
+						rs.getDouble("last_death_y"),
+						rs.getDouble("last_death_z"),
+						rs.getFloat("last_death_yaw"),
+						rs.getFloat("last_death_pitch")
+					), deathMs);
+				}
 				map.put(uuid, p);
 			}
 		}
@@ -262,8 +288,12 @@ public class DatabaseManager implements AutoCloseable {
 
 	public synchronized void savePlayer(PlayerProfile p) {
 		String sql = """
-			INSERT INTO players (uuid, name, balance, glory, power, scoreboard_enabled, lang_pref, kills, deaths, killstreak, rank, personal_bank, last_eat_ms, last_ega_ms)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+			INSERT INTO players (
+				uuid, name, balance, glory, power, scoreboard_enabled, lang_pref,
+				kills, deaths, killstreak, rank, personal_bank, last_eat_ms, last_ega_ms,
+				last_death_dim, last_death_x, last_death_y, last_death_z, last_death_yaw, last_death_pitch, last_death_ms
+			)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 			ON CONFLICT(uuid) DO UPDATE SET
 				name=excluded.name,
 				balance=excluded.balance,
@@ -277,9 +307,17 @@ public class DatabaseManager implements AutoCloseable {
 				rank=excluded.rank,
 				personal_bank=excluded.personal_bank,
 				last_eat_ms=excluded.last_eat_ms,
-				last_ega_ms=excluded.last_ega_ms;
+				last_ega_ms=excluded.last_ega_ms,
+				last_death_dim=excluded.last_death_dim,
+				last_death_x=excluded.last_death_x,
+				last_death_y=excluded.last_death_y,
+				last_death_z=excluded.last_death_z,
+				last_death_yaw=excluded.last_death_yaw,
+				last_death_pitch=excluded.last_death_pitch,
+				last_death_ms=excluded.last_death_ms;
 			""";
 		try (PreparedStatement ps = connection.prepareStatement(sql)) {
+			LocationData deathLoc = p.getLastDeathLocation();
 			ps.setString(1, p.getUuid().toString());
 			ps.setString(2, p.getName());
 			ps.setDouble(3, p.getBalance());
@@ -294,6 +332,23 @@ public class DatabaseManager implements AutoCloseable {
 			ps.setString(12, p.getPersonalBankBase64());
 			ps.setLong(13, p.getLastEatEpochMs());
 			ps.setLong(14, p.getLastEgaEpochMs());
+			if (deathLoc != null && p.getLastDeathEpochMs() > 0L) {
+				ps.setString(15, deathLoc.dimension());
+				ps.setDouble(16, deathLoc.x());
+				ps.setDouble(17, deathLoc.y());
+				ps.setDouble(18, deathLoc.z());
+				ps.setFloat(19, deathLoc.yaw());
+				ps.setFloat(20, deathLoc.pitch());
+				ps.setLong(21, p.getLastDeathEpochMs());
+			} else {
+				ps.setString(15, null);
+				ps.setDouble(16, 0.0);
+				ps.setDouble(17, 0.0);
+				ps.setDouble(18, 0.0);
+				ps.setFloat(19, 0.0F);
+				ps.setFloat(20, 0.0F);
+				ps.setLong(21, 0L);
+			}
 			ps.executeUpdate();
 		} catch (SQLException e) {
 			e.printStackTrace();

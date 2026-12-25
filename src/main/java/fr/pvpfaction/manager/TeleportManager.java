@@ -6,6 +6,7 @@ import fr.pvpfaction.i18n.I18n;
 import fr.pvpfaction.i18n.Lang;
 import fr.pvpfaction.model.LocationData;
 import fr.pvpfaction.model.PlayerProfile;
+import fr.pvpfaction.model.Rank;
 import fr.pvpfaction.util.ModUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
@@ -392,5 +393,90 @@ public class TeleportManager {
 		I18n.sendChat(player,
 			"§6⌂ Vos homes (§e" + profile.getHomes().size() + "/" + maxHomes + "§6) : §e" + joined,
 			"§6⌂ Your homes (§e" + profile.getHomes().size() + "/" + maxHomes + "§6): §e" + joined);
+	}
+
+	public void recordDeathLocation(ServerPlayer player) {
+		if (player == null || !(player.level() instanceof ServerLevel level)) {
+			return;
+		}
+		double safeY = Math.max(level.getMinY() + 1.0, player.getY());
+		LocationData loc = new LocationData(
+			ModUtil.dimensionId(level),
+			player.getX(),
+			safeY,
+			player.getZ(),
+			player.getYRot(),
+			player.getXRot()
+		);
+		PlayerProfile profile = ctx.players().getOrCreate(player);
+		profile.recordDeath(loc, System.currentTimeMillis());
+		ctx.db().savePlayer(profile);
+	}
+
+	public void teleportBack(ServerPlayer player, MinecraftServer server) {
+		if (!ctx.ranks().requireRank(player, Rank.PHILOSOPHE)) {
+			return;
+		}
+		PlayerProfile profile = ctx.players().getOrCreate(player);
+		LocationData loc = profile.getLastDeathLocation();
+		long deathMs = profile.getLastDeathEpochMs();
+		if (loc == null || deathMs <= 0L) {
+			I18n.sendChat(player,
+				"§c✖ Vous n'avez aucun lieu de mort récent enregistré.",
+				"§c✖ You have no recent death location recorded.");
+			return;
+		}
+		int maxSec = ctx.config().backMaxSecondsAfterDeath;
+		long now = System.currentTimeMillis();
+		if (!profile.isBackAvailable(now, maxSec)) {
+			int maxMin = Math.max(1, maxSec / 60);
+			I18n.sendChat(player,
+				"§c✖ Votre dernier lieu de mort a expiré (délai maximum de §e" + maxMin + " min §caprès la mort dépassé).",
+				"§c✖ Your last death location has expired (maximum §e" + maxMin + " min §climit after death exceeded).");
+			return;
+		}
+
+		String label = I18n.pick(player, "Lieu de mort", "Death location");
+		scheduleTeleportWithWarmup(player, label, p -> {
+			long execNow = System.currentTimeMillis();
+			LocationData currentLoc = profile.getLastDeathLocation();
+			if (currentLoc == null || !profile.isBackAvailable(execNow, maxSec)) {
+				int maxMin = Math.max(1, maxSec / 60);
+				I18n.sendChat(p,
+					"§c✖ Votre dernier lieu de mort a expiré (délai maximum de §e" + maxMin + " min §caprès la mort dépassé).",
+					"§c✖ Your last death location has expired (maximum §e" + maxMin + " min §climit after death exceeded).");
+				return;
+			}
+			ServerLevel originLvl = (ServerLevel) p.level();
+			double ox = p.getX(), oy = p.getY(), oz = p.getZ();
+			ServerLevel destLvl = ModUtil.findLevel(server, currentLoc.dimension());
+			ctx.tracking().recordTeleportAnomalyIfNatureDestination(
+				originLvl, ox, oy, oz,
+				destLvl, currentLoc.x(), currentLoc.y(), currentLoc.z()
+			);
+			ModUtil.teleportPlayer(p, destLvl, currentLoc.x(), currentLoc.y(), currentLoc.z(), currentLoc.yaw(), currentLoc.pitch());
+			if (ctx.config().backConsumeOnUse) {
+				profile.clearLastDeath();
+				ctx.db().savePlayer(profile);
+				I18n.sendChat(p,
+					"§a✔ Téléporté à votre dernier lieu de mort !",
+					"§a✔ Teleported to your last death location!");
+			} else {
+				int remSec = profile.getRemainingBackSeconds(execNow, maxSec);
+				String remFmt = formatDurationShort(remSec);
+				I18n.sendChat(p,
+					"§a✔ Téléporté à votre dernier lieu de mort ! §7(Disponible encore §e" + remFmt + "§7)",
+					"§a✔ Teleported to your last death location! §7(Available for §e" + remFmt + "§7)");
+			}
+		});
+	}
+
+	private static String formatDurationShort(int totalSeconds) {
+		int mins = totalSeconds / 60;
+		int secs = totalSeconds % 60;
+		if (mins > 0) {
+			return mins + "m " + secs + "s";
+		}
+		return secs + "s";
 	}
 }

@@ -55,8 +55,8 @@ Mod complet **bilingue Français / Anglais** client/serveur développé pour **M
 5. **Repérage de Bases Non-Claim (*Nature* / *Wilderness*) & Entité `pvpfaction:contrebandier`**
    - **Contrebandier / Smuggler** enregistré en tant qu'entité personnalisée invocable via `/summon pvpfaction:contrebandier` (avec autocomplétion) et apparaissant naturellement de manière non-bloquante au centre des villages (près de la cloche/lits via POI) dès **8 villageois minimum** dans un rayon de 64 blocs (max 1 par village).
    - **Boussole de Pilleur / Raider Compass** (3 / 6 / 15 charges) & **Potions de Traceur de TP / TP Tracker Potions** (*Perception Spatiale* / *Spatial Perception* 30 / 45 / 60m).
-6. **Scoreboard Latéral (*No-Flicker*), Combat Tag 30s, Duels P4U3, Économie, Trade, Primes & Elo**
-   - Scoreboard temps réel (`/sb`), Combat Tag 30s avec vignette rouge pulsante, Duels Full P4U3 isolés, `/sell` + Grille des tarifs, `/trade` Objets contre Argent, Primes `/bounty`, vol PvP 5 %, Killstreaks et Gloire Elo.
+6. **Scoreboard Latéral (*No-Flicker*), Combat Tag 30s, Duels P4U3, Grades (`/back` Philosophe), Économie, Trade, Primes & Elo**
+   - Scoreboard temps réel (`/sb`), Combat Tag 30s avec vignette rouge pulsante, Duels Full P4U3 isolés, Grades évolutifs (`/ranks`, incluant `/back` jusqu'à **10 minutes après la mort** pour le grade **Philosophe**), `/sell` + Grille des tarifs, `/trade` Objets contre Argent, Primes `/bounty`, vol PvP 5 %, Killstreaks et Gloire Elo.
 
 7. **Trois Nouveaux Minerais Endgame (Platine, Titane & Tungstène) et Tooltip Dynamique `/sell`**
    - **Platine** *(Hautes montagnes enneigées, Y -58 à 16, 2 filons/chunk, pioche Diamant+)* : durabilité 2 400, Épée 8.5 / Hache 7.5, Armure 20 pts + 14 robustesse, vente `/sell` `250 $ / 350 $ / 3 150 $`.
@@ -74,4 +74,4 @@ Prérequis : **JDK 25+**
 ./gradlew build
 ```
 
-Le fichier `.jar` compilé (incluant `sqlite-jdbc` embarqué) est généré dans `build/libs/pvpfaction-1.0.0.jar`.
+Le fichier `.jar` compilé (incluant `sqlite-jdbc` embarqué) est généré dans `build/libs/pvpfaction-1.1.2.jar`.

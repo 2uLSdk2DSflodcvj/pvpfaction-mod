@@ -10,6 +10,7 @@ import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,14 +44,16 @@ public class ModConfig {
 	public int combatTagDurationSeconds = 30;
 	public List<String> blockedCommandsInCombat = List.of(
 		"spawn", "tpa", "tpaccept", "tpdeny", "tpahere",
-		"home", "sethome", "delhome", "homes",
+		"home", "sethome", "delhome", "homes", "back",
 		"f home", "f sethome", "f bank", "f forceunclaim",
 		"ec", "bank", "trade", "sell", "duel", "bounty", "craft"
 	);
 
-	// 3. Teleport & Homes
+	// 3. Teleport, Homes & /back
 	public int tpaExpireSeconds = 60;
 	public double warmupCancelMoveDistance = 1.0;
+	public int backMaxSecondsAfterDeath = 600; // 10 minutes max after death (Philosophe)
+	public boolean backConsumeOnUse = false;
 
 	// 4. Duels
 	public int duelRequestExpireSeconds = 60;
@@ -273,6 +276,16 @@ public class ModConfig {
 					}
 					if (loaded.defaultLanguage == null || loaded.defaultLanguage.isBlank()) {
 						loaded.defaultLanguage = "fr";
+					}
+					if (loaded.blockedCommandsInCombat == null) {
+						loaded.blockedCommandsInCombat = new ModConfig().blockedCommandsInCombat;
+					} else if (loaded.blockedCommandsInCombat.stream().noneMatch(cmd -> "back".equalsIgnoreCase(cmd.trim()))) {
+						List<String> updatedBlocked = new ArrayList<>(loaded.blockedCommandsInCombat);
+						updatedBlocked.add("back");
+						loaded.blockedCommandsInCombat = updatedBlocked;
+					}
+					if (loaded.backMaxSecondsAfterDeath <= 0) {
+						loaded.backMaxSecondsAfterDeath = 600;
 					}
 					loaded.save(configFile);
 					return loaded;

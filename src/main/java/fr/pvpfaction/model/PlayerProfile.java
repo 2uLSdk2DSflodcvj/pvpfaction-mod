@@ -22,6 +22,8 @@ public class PlayerProfile {
 	private String personalBankBase64;
 	private long lastEatEpochMs;
 	private long lastEgaEpochMs;
+	private LocationData lastDeathLocation;
+	private long lastDeathEpochMs;
 	private final Map<String, LocationData> homes = new LinkedHashMap<>();
 
 	public PlayerProfile(UUID uuid, String name, int startingGlory) {
@@ -202,6 +204,47 @@ public class PlayerProfile {
 
 	public void setLastEgaEpochMs(long lastEgaEpochMs) {
 		this.lastEgaEpochMs = lastEgaEpochMs;
+	}
+
+	public LocationData getLastDeathLocation() {
+		return lastDeathLocation;
+	}
+
+	public void setLastDeathLocation(LocationData lastDeathLocation) {
+		this.lastDeathLocation = lastDeathLocation;
+	}
+
+	public long getLastDeathEpochMs() {
+		return lastDeathEpochMs;
+	}
+
+	public void setLastDeathEpochMs(long lastDeathEpochMs) {
+		this.lastDeathEpochMs = Math.max(0L, lastDeathEpochMs);
+	}
+
+	public void recordDeath(LocationData location, long epochMs) {
+		this.lastDeathLocation = location;
+		this.lastDeathEpochMs = Math.max(0L, epochMs);
+	}
+
+	public void clearLastDeath() {
+		this.lastDeathLocation = null;
+		this.lastDeathEpochMs = 0L;
+	}
+
+	public boolean isBackAvailable(long nowMs, int maxSecondsAfterDeath) {
+		if (lastDeathLocation == null || lastDeathEpochMs <= 0L || maxSecondsAfterDeath <= 0) {
+			return false;
+		}
+		return (nowMs - lastDeathEpochMs) <= (maxSecondsAfterDeath * 1000L);
+	}
+
+	public int getRemainingBackSeconds(long nowMs, int maxSecondsAfterDeath) {
+		if (!isBackAvailable(nowMs, maxSecondsAfterDeath)) {
+			return 0;
+		}
+		long remMs = (lastDeathEpochMs + maxSecondsAfterDeath * 1000L) - nowMs;
+		return remMs <= 0L ? 0 : (int) Math.ceil(remMs / 1000.0);
 	}
 
 	public Map<String, LocationData> getHomes() {
