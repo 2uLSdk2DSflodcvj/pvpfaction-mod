@@ -3,6 +3,7 @@
   "entity.pvpfaction.contrebandier": "Contrebandier",
   "pvpfaction.entity.smuggler_name": "§5§lContrebandier",
   "pvpfaction.lore.crafted_by": "§7§oCrafté par §f§o%s",
+  "pvpfaction.lore.tungsten_pickaxe_3x3": "§6⛏ Minage de zone : §e3×3 §7(Accroupi : 1×1)",
 
   "pvpfaction.sell.tooltip.unit": "§7Prix unitaire : §f%s",
   "pvpfaction.sell.tooltip.stack": "§6Valeur du stack (§ex%s§6) : §a§l%s",

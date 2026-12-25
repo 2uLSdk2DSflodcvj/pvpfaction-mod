@@ -9,6 +9,7 @@ import fr.pvpfaction.logic.ClaimPricing;
 import fr.pvpfaction.logic.Combat18Helper;
 import fr.pvpfaction.logic.EloCalculator;
 import fr.pvpfaction.logic.TrackingItems;
+import fr.pvpfaction.logic.TungstenPickaxe3x3Helper;
 import fr.pvpfaction.model.AdminRegion;
 import fr.pvpfaction.model.BountyEntry;
 import fr.pvpfaction.model.ClaimEntry;
@@ -26,6 +27,8 @@ import fr.pvpfaction.storage.DatabaseManager;
 import fr.pvpfaction.updater.ModUpdaterCore;
 import fr.pvpfaction.updater.RemoteVersionInfo;
 import fr.pvpfaction.updater.UpdaterConfig;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -681,5 +684,71 @@ class PvpFactionModTests {
 			assertEquals(0L, afterClear.getLastDeathEpochMs());
 			assertFalse(afterClear.isBackAvailable(t0 + 120_000L, 600));
 		}
+	}
+
+	@Test
+	void testEndgameToolSpeedsAndTungstenPickaxe3x3Logic() throws Exception {
+		// 1. Boosted mining speeds strictly faster than Netherite (9.0F) & Gold (12.0F)
+		float platSpeed = TungstenPickaxe3x3Helper.PLATINUM_MINING_SPEED;
+		float titSpeed = TungstenPickaxe3x3Helper.TITANIUM_MINING_SPEED;
+		float tungSpeed = TungstenPickaxe3x3Helper.TUNGSTEN_MINING_SPEED;
+
+		assertTrue(platSpeed >= 15.0F, "Platinum tools must mine noticeably faster than Netherite & Gold");
+		assertTrue(titSpeed > platSpeed, "Titanium tools must mine faster than Platinum");
+		assertTrue(tungSpeed > titSpeed && tungSpeed >= 30.0F, "Tungsten tools must have ultra-fast endgame mining speed");
+
+		// 2. 3x3 plane neighbor computation across all 3 axes (8 distinct neighbors, center excluded)
+		BlockPos center = new BlockPos(100, -40, 200);
+
+		List<BlockPos> horizNeighbors = TungstenPickaxe3x3Helper.compute3x3Neighbors(center, Direction.UP);
+		assertEquals(8, horizNeighbors.size());
+		assertEquals(8, Set.copyOf(horizNeighbors).size());
+		assertFalse(horizNeighbors.contains(center));
+		for (BlockPos p : horizNeighbors) {
+			assertEquals(-40, p.getY(), "UP/DOWN mining must stay in horizontal XZ plane");
+			assertTrue(Math.abs(p.getX() - 100) <= 1 && Math.abs(p.getZ() - 200) <= 1);
+		}
+
+		List<BlockPos> northWallNeighbors = TungstenPickaxe3x3Helper.compute3x3Neighbors(center, Direction.NORTH);
+		assertEquals(8, northWallNeighbors.size());
+		assertFalse(northWallNeighbors.contains(center));
+		for (BlockPos p : northWallNeighbors) {
+			assertEquals(200, p.getZ(), "NORTH/SOUTH mining must stay in vertical XY plane");
+			assertTrue(Math.abs(p.getX() - 100) <= 1 && Math.abs(p.getY() - (-40)) <= 1);
+		}
+
+		List<BlockPos> eastWallNeighbors = TungstenPickaxe3x3Helper.compute3x3Neighbors(center, Direction.EAST);
+		assertEquals(8, eastWallNeighbors.size());
+		assertFalse(eastWallNeighbors.contains(center));
+		for (BlockPos p : eastWallNeighbors) {
+			assertEquals(100, p.getX(), "EAST/WEST mining must stay in vertical ZY plane");
+			assertTrue(Math.abs(p.getY() - (-40)) <= 1 && Math.abs(p.getZ() - 200) <= 1);
+		}
+
+		// 3. Fallback face orientation from look pitch & horizontal facing
+		assertEquals(Direction.UP, TungstenPickaxe3x3Helper.fallbackFaceFromLook(70.0F, Direction.SOUTH));
+		assertEquals(Direction.DOWN, TungstenPickaxe3x3Helper.fallbackFaceFromLook(-70.0F, Direction.SOUTH));
+		assertEquals(Direction.NORTH, TungstenPickaxe3x3Helper.fallbackFaceFromLook(0.0F, Direction.SOUTH));
+		assertEquals(Direction.WEST, TungstenPickaxe3x3Helper.fallbackFaceFromLook(15.0F, Direction.EAST));
+
+		// 4. Hardness compatibility (Stone/Deepslate breaks Tungsten Ore 12.0 & Tungsten Block 15.0, but NOT Obsidian 50.0 or Bedrock -1.0)
+		assertTrue(TungstenPickaxe3x3Helper.isNeighborHardnessCompatible(1.5F, 3.0F));
+		assertTrue(TungstenPickaxe3x3Helper.isNeighborHardnessCompatible(3.0F, 12.0F));
+		assertTrue(TungstenPickaxe3x3Helper.isNeighborHardnessCompatible(3.0F, 15.0F));
+		assertFalse(TungstenPickaxe3x3Helper.isNeighborHardnessCompatible(1.5F, 50.0F));
+		assertFalse(TungstenPickaxe3x3Helper.isNeighborHardnessCompatible(0.4F, 30.0F));
+		assertTrue(TungstenPickaxe3x3Helper.isNeighborHardnessCompatible(50.0F, 50.0F));
+		assertFalse(TungstenPickaxe3x3Helper.isNeighborHardnessCompatible(3.0F, -1.0F));
+
+		// 5. Bilingual 3x3 tooltip translation keys
+		Path resRoot = Path.of("src", "main", "resources");
+		com.google.gson.JsonObject frLang = com.google.gson.JsonParser.parseString(
+			java.nio.file.Files.readString(resRoot.resolve("assets/pvpfaction/lang/fr_fr.json"))
+		).getAsJsonObject();
+		com.google.gson.JsonObject enLang = com.google.gson.JsonParser.parseString(
+			java.nio.file.Files.readString(resRoot.resolve("assets/pvpfaction/lang/en_us.json"))
+		).getAsJsonObject();
+		assertTrue(frLang.has("pvpfaction.lore.tungsten_pickaxe_3x3"));
+		assertTrue(enLang.has("pvpfaction.lore.tungsten_pickaxe_3x3"));
 	}
 }

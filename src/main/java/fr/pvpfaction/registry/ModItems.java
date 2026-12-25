@@ -3,14 +3,17 @@ package fr.pvpfaction.registry;
 import fr.pvpfaction.PvpFactionMod;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.ToolMaterial;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorType;
 
@@ -73,7 +76,14 @@ public final class ModItems {
 	// 1.0 (base) + 6.5 (TUNGSTEN_TOOL bonus) + 3.0 = 10.5 sword damage | + 2.0 = 9.5 axe damage
 	public static final Item TUNGSTEN_SWORD = registerSword("tungsten_sword", ModEquipmentMaterials.TUNGSTEN_TOOL, 3.0F, true, Rarity.EPIC);
 	public static final Item TUNGSTEN_AXE = registerAxe("tungsten_axe", ModEquipmentMaterials.TUNGSTEN_TOOL, 2.0F, true, Rarity.EPIC);
-	public static final Item TUNGSTEN_PICKAXE = registerPickaxe("tungsten_pickaxe", ModEquipmentMaterials.TUNGSTEN_TOOL, 1.0F, true, Rarity.EPIC);
+	public static final Item TUNGSTEN_PICKAXE = registerItem("tungsten_pickaxe", p -> p
+		.pickaxe(ModEquipmentMaterials.TUNGSTEN_TOOL, 1.0F, -2.8F)
+		.rarity(Rarity.EPIC)
+		.fireResistant()
+		.component(DataComponents.LORE, new ItemLore(List.of(
+			Component.translatable("pvpfaction.lore.tungsten_pickaxe_3x3")
+		)))
+	);
 	public static final Item TUNGSTEN_SHOVEL = registerShovel("tungsten_shovel", ModEquipmentMaterials.TUNGSTEN_TOOL, 0.5F, true, Rarity.EPIC);
 	public static final Item TUNGSTEN_HOE = registerHoe("tungsten_hoe", ModEquipmentMaterials.TUNGSTEN_TOOL, -6.5F, true, Rarity.EPIC);
 

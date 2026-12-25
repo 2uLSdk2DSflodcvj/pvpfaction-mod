@@ -105,6 +105,10 @@ public class ModConfig {
 	public int raiderCompassMinContainers = 5;
 	public int tpAnomalyDurationSeconds = 60;
 
+	// 13. Endgame Tools (Tungsten 3x3 Pickaxe)
+	public boolean tungstenPickaxe3x3Enabled = true;
+	public boolean tungstenPickaxeSneakPrecision1x1 = true;
+
 	// 9. Ranks
 	public int eatCommandCooldownSeconds = 300; // 5 minutes
 	public double nearCommandRadius = 100.0;

@@ -58,10 +58,10 @@ Mod complet **bilingue Français / Anglais** client/serveur développé pour **M
 6. **Scoreboard Latéral (*No-Flicker*), Combat Tag 30s, Duels P4U3, Grades (`/back` Philosophe), Économie, Trade, Primes & Elo**
    - Scoreboard temps réel (`/sb`), Combat Tag 30s avec vignette rouge pulsante, Duels Full P4U3 isolés, Grades évolutifs (`/ranks`, incluant `/back` jusqu'à **10 minutes après la mort** pour le grade **Philosophe**), `/sell` + Grille des tarifs, `/trade` Objets contre Argent, Primes `/bounty`, vol PvP 5 %, Killstreaks et Gloire Elo.
 
-7. **Trois Nouveaux Minerais Endgame (Platine, Titane & Tungstène) et Tooltip Dynamique `/sell`**
-   - **Platine** *(Hautes montagnes enneigées, Y -58 à 16, 2 filons/chunk, pioche Diamant+)* : durabilité 2 400, Épée 8.5 / Hache 7.5, Armure 20 pts + 14 robustesse, vente `/sell` `250 $ / 350 $ / 3 150 $`.
-   - **Titane** *(Badlands & Déserts, Deepslate Y -64 à -16, 1 filon/chunk, pioche Platine/Netherite+)* : durabilité 3 200, Épée 9.5 / Hache 8.5, Armure 22 pts + 18 robustesse, vente `/sell` `550 $ / 750 $ / 6 750 $`.
-   - **Tungstène** *(Deep Dark & Dripstone Caves, Deepslate Y -64 à -32, 1-2 blocs, ~0.5 filon/chunk, pioche Titane+)* : durabilité 4 500, Épée 10.5 / Hache 9.5, Armure 24 pts + 24 robustesse + +10 % résistance au recul/pièce, vente `/sell` `1 100 $ / 1 500 $ / 13 500 $`.
+7. **Trois Nouveaux Minerais Endgame (Platine, Titane & Tungstène — Minage 3×3) et Tooltip Dynamique `/sell`**
+   - **Platine** *(Hautes montagnes enneigées, Y -58 à 16, 2 filons/chunk, pioche Diamant+)* : durabilité 2 400, vitesse de minage accélérée (**16.0**, presque 2× la Netherite), Épée 8.5 / Hache 7.5, Armure 20 pts + 14 robustesse, vente `/sell` `250 $ / 350 $ / 3 150 $`.
+   - **Titane** *(Badlands & Déserts, Deepslate Y -64 à -16, 1 filon/chunk, pioche Platine/Netherite+)* : durabilité 3 200, vitesse de minage très rapide (**24.0**, ~2,7× la Netherite), Épée 9.5 / Hache 8.5, Armure 22 pts + 18 robustesse, vente `/sell` `550 $ / 750 $ / 6 750 $`.
+   - **Tungstène** *(Deep Dark & Dripstone Caves, Deepslate Y -64 à -32, 1-2 blocs, ~0.5 filon/chunk, pioche Titane+)* : durabilité 4 500, vitesse de minage extrême (**35.0**, ~4× la Netherite), **Pioche en Tungstène à minage 3×3** (plan orienté selon la face minée, mode précision 1×1 en s'accroupissant, respect total des claims, conteneurs, Fortune et Toucher de Soie), Épée 10.5 / Hache 9.5, Armure 24 pts + 24 robustesse + +10 % résistance au recul/pièce, vente `/sell` `1 100 $ / 1 500 $ / 13 500 $`.
    - **Infobulle de prix par stack en direct dans `/sell`** : affiche au survol de tout objet dans le GUI `/sell` (dépôt et inventaire) le `Prix unitaire` et la `Valeur du stack (xQuantité)` incluant les bonus actifs (ou `Non vendable`).
 
 ---
@@ -74,4 +74,4 @@ Prérequis : **JDK 25+**
 ./gradlew build
 ```
 
-Le fichier `.jar` compilé (incluant `sqlite-jdbc` embarqué) est généré dans `build/libs/pvpfaction-1.1.2.jar`.
+Le fichier `.jar` compilé (incluant `sqlite-jdbc` embarqué) est généré dans `build/libs/pvpfaction-1.1.3.jar`.

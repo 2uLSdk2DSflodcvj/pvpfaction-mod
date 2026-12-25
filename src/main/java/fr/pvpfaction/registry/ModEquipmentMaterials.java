@@ -1,6 +1,7 @@
 package fr.pvpfaction.registry;
 
 import fr.pvpfaction.PvpFactionMod;
+import fr.pvpfaction.logic.TungstenPickaxe3x3Helper;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -75,7 +76,7 @@ public final class ModEquipmentMaterials {
 	public static final ToolMaterial PLATINUM_TOOL = new ToolMaterial(
 		INCORRECT_FOR_PLATINUM_TOOL,
 		2400,
-		11.0F, // Faster than Netherite (9.0F), mines Titanium
+		TungstenPickaxe3x3Helper.PLATINUM_MINING_SPEED, // 16.0F: Much faster than Netherite (9.0F) & Gold (12.0F), mines Titanium
 		4.5F,
 		18,
 		PLATINUM_REPAIR_ITEMS
@@ -84,7 +85,7 @@ public final class ModEquipmentMaterials {
 	public static final ToolMaterial TITANIUM_TOOL = new ToolMaterial(
 		INCORRECT_FOR_TITANIUM_TOOL,
 		3200,
-		13.5F, // Mines Tungsten
+		TungstenPickaxe3x3Helper.TITANIUM_MINING_SPEED, // 24.0F: ~2.7x faster than Netherite, mines Tungsten
 		5.5F,
 		20,
 		TITANIUM_REPAIR_ITEMS
@@ -93,7 +94,7 @@ public final class ModEquipmentMaterials {
 	public static final ToolMaterial TUNGSTEN_TOOL = new ToolMaterial(
 		INCORRECT_FOR_TUNGSTEN_TOOL,
 		4500,
-		16.5F, // Maximum mining speed
+		TungstenPickaxe3x3Helper.TUNGSTEN_MINING_SPEED, // 35.0F: ~4x faster than Netherite + 3x3 mining on Tungsten Pickaxe
 		6.5F,
 		24,
 		TUNGSTEN_REPAIR_ITEMS

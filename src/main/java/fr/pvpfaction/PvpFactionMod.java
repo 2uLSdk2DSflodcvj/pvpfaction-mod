@@ -5,6 +5,7 @@ import fr.pvpfaction.i18n.I18n;
 import fr.pvpfaction.logic.ChatFormatHelper;
 import fr.pvpfaction.logic.Combat18Helper;
 import fr.pvpfaction.logic.TrackingItems;
+import fr.pvpfaction.logic.TungstenPickaxe3x3Helper;
 import fr.pvpfaction.logic.Weapon18ComponentModifier;
 import fr.pvpfaction.manager.DuelManager;
 import fr.pvpfaction.model.Rank;
@@ -235,6 +236,7 @@ public class PvpFactionMod implements ModInitializer {
 			ModContext ctx = ModContext.get();
 			if (ctx == null) return;
 			Combat18Helper.clearPlayer(player.getUUID());
+			TungstenPickaxe3x3Helper.clearPlayer(player.getUUID());
 			ctx.scoreboard().clearPlayer(player.getUUID());
 			ctx.combat().handleDisconnect(player, server);
 		});
@@ -370,7 +372,7 @@ public class PvpFactionMod implements ModInitializer {
 			}
 		});
 
-		// === TERRITORY BLOCK & INTERACTION PROTECTIONS ===
+		// === TERRITORY BLOCK & INTERACTION PROTECTIONS + TUNGSTEN PICKAXE 3x3 ===
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> {
 			ModContext ctx = ModContext.get();
 			if (ctx != null && player instanceof ServerPlayer sp && level instanceof ServerLevel sl) {
@@ -379,12 +381,19 @@ public class PvpFactionMod implements ModInitializer {
 			return true;
 		});
 
+		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
+			if (player instanceof ServerPlayer sp && level instanceof ServerLevel sl) {
+				TungstenPickaxe3x3Helper.onBlockBroken(sl, sp, pos, state);
+			}
+		});
+
 		AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> {
 			ModContext ctx = ModContext.get();
 			if (ctx != null && player instanceof ServerPlayer sp && level instanceof ServerLevel sl) {
 				if (!ctx.claims().canPlayerModifyOrInteractBlock(sp, sl, pos, false)) {
 					return InteractionResult.FAIL;
 				}
+				TungstenPickaxe3x3Helper.recordHitFace(sp.getUUID(), pos, direction);
 			}
 			return InteractionResult.PASS;
 		});

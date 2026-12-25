@@ -1,11 +1,11 @@
 {
-  "version": "1.1.2",
-  "download_url": "https://github.com/2uLSdk2DSflodcvj/pvpfaction-mod/releases/download/v1.1.2/pvpfaction-1.1.2.jar",
-  "sha256": "e6e7785bbe5abe26c30d5de7e6f29c2f3415b590902cf766672390410adb2113",
+  "version": "1.1.3",
+  "download_url": "https://github.com/2uLSdk2DSflodcvj/pvpfaction-mod/releases/download/v1.1.3/pvpfaction-1.1.3.jar",
+  "sha256": "994ad5370c9326a72417422a413de18d99c12a787f44abe3263a0663b5dce1cd",
   "changelog": [
-    "Nouvelle commande /back réservée au grade Philosophe (retour au dernier lieu de mort pendant 10 minutes maximum)",
-    "Sauvegarde persistante SQLite du lieu et de l'horodatage de mort (conservée après reconnexion/redémarrage)",
-    "Blocage automatique de /back en Combat Tag (30s) et pendant les Duels + trace d'Anomalie Spatiale en Nature",
-    "Affichage de l'avantage /back (10 min) dans la boutique /ranks et notification dédiée à la mort"
+    "Augmentation majeure de la vitesse de minage des outils en Platine (16.0), Titane (24.0) et Tungstène (35.0)",
+    "Minage de zone 3×3 sur la Pioche en Tungstène (orienté selon la face minée + mode précision 1×1 en s'accroupissant)",
+    "Protection complète du minage 3×3 (Claims, SafeZone/WarZone, conteneurs/coffres préservés, support natif Fortune & Toucher de Soie)",
+    "Ajout de la commande /back (10 min max après la mort) pour le grade Philosophe"
   ]
 }
