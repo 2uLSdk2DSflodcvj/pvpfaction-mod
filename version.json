@@ -1,7 +1,7 @@
 {
   "version": "1.1.2",
   "download_url": "https://github.com/2uLSdk2DSflodcvj/pvpfaction-mod/releases/download/v1.1.2/pvpfaction-1.1.2.jar",
-  "sha256": "4b8b0323fceca9afe3f1aeccb4fc932d44e0b0d19c22fb14acdbc52b34c3c8d3",
+  "sha256": "e6e7785bbe5abe26c30d5de7e6f29c2f3415b590902cf766672390410adb2113",
   "changelog": [
     "Nouvelle commande /back réservée au grade Philosophe (retour au dernier lieu de mort pendant 10 minutes maximum)",
     "Sauvegarde persistante SQLite du lieu et de l'horodatage de mort (conservée après reconnexion/redémarrage)",
