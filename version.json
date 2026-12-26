@@ -1,7 +1,7 @@
 {
   "version": "1.1.4",
   "download_url": "https://github.com/2uLSdk2DSflodcvj/pvpfaction-mod/releases/download/v1.1.4/pvpfaction-1.1.4.jar",
-  "sha256": "56f61c1b059c181689aa01dd4dea8cebe8a66c69fff4a746083dcff345181d9d",
+  "sha256": "256b50c121a1f2fb7feb8415c4b4a2ea32dfc8e9fc64570c7aa7a7ecc8cde771",
   "changelog": [
     "Correctif boutons d'inventaire avec JEI / REI / EMI : barre horizontale automatique au-dessus de l'inventaire pour éviter tout blocage de clic",
     "Ajout des 6 boutons d'accès rapide également dans l'inventaire en Mode Créatif",
