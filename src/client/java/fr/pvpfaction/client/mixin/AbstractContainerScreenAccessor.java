@@ -16,6 +16,9 @@ public interface AbstractContainerScreenAccessor {
 	@Accessor("imageWidth")
 	int pvpfaction$getImageWidth();
 
+	@Accessor("imageHeight")
+	int pvpfaction$getImageHeight();
+
 	@Accessor("hoveredSlot")
 	Slot pvpfaction$getHoveredSlot();
 }

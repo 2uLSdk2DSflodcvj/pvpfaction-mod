@@ -77,6 +77,8 @@
 
   "pvpfaction.combat.ega_blocked": "§c§l✖ Pomme Cheat interdite en combat (%ss) !",
   "pvpfaction.combat.ega_cooldown": "§c⏳ Pomme Cheat en recharge : encore %ss !",
+  "pvpfaction.client.server_missing_mod": "§c⚠ §l[PvPFaction] §cCe serveur n'a pas le mod PvPFaction chargé ! Placez §epvpfaction-%s.jar §cdans le dossier §emods/ §cdu serveur et redémarrez-le.",
+  "pvpfaction.client.server_missing_mod_short": "§c✖ Mod PvPFaction absent sur le serveur (v%s requise dans mods/) !",
 
   "pvpfaction.duel.helmet": "§bCasque de Duel §7(P4U3)",
   "pvpfaction.duel.chestplate": "§bPlastron de Duel §7(P4U3)",

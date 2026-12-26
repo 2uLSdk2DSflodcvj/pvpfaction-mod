@@ -77,6 +77,8 @@
 
   "pvpfaction.combat.ega_blocked": "§c§l✖ Notch Apple forbidden in combat (%ss)!",
   "pvpfaction.combat.ega_cooldown": "§c⏳ Notch Apple on cooldown: %ss remaining!",
+  "pvpfaction.client.server_missing_mod": "§c⚠ §l[PvPFaction] §cThis server does not have the PvPFaction mod loaded! Put §epvpfaction-%s.jar §cinside the server's §emods/ §cfolder and restart it.",
+  "pvpfaction.client.server_missing_mod_short": "§c✖ PvPFaction mod missing on server (v%s required in mods/)!",
 
   "pvpfaction.duel.helmet": "§bDuel Helmet §7(P4U3)",
   "pvpfaction.duel.chestplate": "§bDuel Chestplate §7(P4U3)",

@@ -74,4 +74,4 @@ Prérequis : **JDK 25+**
 ./gradlew build
 ```
 
-Le fichier `.jar` compilé (incluant `sqlite-jdbc` embarqué) est généré dans `build/libs/pvpfaction-1.1.3.jar`.
+Le fichier `.jar` compilé (incluant `sqlite-jdbc` embarqué) est généré dans `build/libs/pvpfaction-1.1.4.jar`.
